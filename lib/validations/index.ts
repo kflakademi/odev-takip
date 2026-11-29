@@ -54,8 +54,14 @@ export const sifreSchema = z
 
 export const ogrenciGirisSchema = z.object({ okulNo: okulNoSchema, sifre: z.string().min(1, "Şifrenizi girin.") });
 
+/** Öğretmenin verdiği 6 haneli sınıf kodu; arada boşluk yazılmışsa atılır. */
+const sinifKoduSchema = z.preprocess(
+  (s) => (typeof s === "string" ? s.replace(/\s/g, "") : s),
+  z.string().regex(/^[0-9]{6}$/, "Öğretmeninin verdiği 6 haneli kodu yaz."),
+);
+
 export const sifreBelirleSchema = z
-  .object({ okulNo: okulNoSchema, sifre: sifreSchema, sifreTekrar: z.string() })
+  .object({ okulNo: okulNoSchema, kod: sinifKoduSchema, sifre: sifreSchema, sifreTekrar: z.string() })
   .refine((v) => v.sifre === v.sifreTekrar, { message: "Şifreler eşleşmiyor.", path: ["sifreTekrar"] });
 
 const kucukHarf = (s: unknown) => (typeof s === "string" ? s.trim().toLocaleLowerCase("tr") : s);

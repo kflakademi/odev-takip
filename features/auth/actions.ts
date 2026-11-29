@@ -112,23 +112,38 @@ export async function ogrenciGirisAction(
   if (islem === "sifre-belirle") {
     const v = sifreBelirleSchema.safeParse({
       okulNo: onceki.okulNo,
+      kod: fd.get("kod"),
       sifre: fd.get("sifre"),
       sifreTekrar: fd.get("sifreTekrar"),
     });
     if (!v.success)
       return { ...onceki, adim: "sifre-belirle", hata: ilkHata(v.error) };
+    // Kod 6 haneli olduğu için yanlış kod hatalı deneme sayılır; deneme sınırı tahmin edilmesini önler.
+    const hesap = `ogrenci:${v.data.okulNo}`;
+    const kilit = await girisKilidi(hesap);
+    if (kilit.kilitli)
+      return { ...onceki, adim: "sifre-belirle", hata: kilitMesaji(kilit) };
     if (!(await girisDogrulamasiGectiMi(fd)))
       return { ...onceki, adim: "sifre-belirle", hata: DOGRULAMA_HATASI };
-    const oturum = await auth.ogrenciSifreBelirle(v.data.okulNo, v.data.sifre);
-    if (!oturum) {
+    const sonuc = await auth.ogrenciSifreBelirle(v.data.okulNo, v.data.sifre, v.data.kod);
+    if (sonuc.durum === "kod") {
+      const yeni = await basarisizGirisKaydet(hesap);
+      return {
+        ...onceki,
+        adim: "sifre-belirle",
+        hata: hataliDenemeMesaji("Kod hatalı veya süresi dolmuş. Öğretmeninden güncel kodu iste.", yeni),
+      };
+    }
+    if (sonuc.durum === "hata") {
       return {
         adim: "okul-no",
         okulNo: onceki.okulNo,
         hata: "Şifre belirlenemedi. Lütfen tekrar deneyin.",
       };
     }
-    await oturumAc(oturum);
-    await girisKaydet(oturum);
+    await basariliGirisKaydet(hesap);
+    await oturumAc(sonuc.oturum);
+    await girisKaydet(sonuc.oturum);
     redirect("/ogrenci");
   }
 

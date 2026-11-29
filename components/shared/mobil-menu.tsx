@@ -10,6 +10,7 @@ import {
   ClipboardList,
   History,
   House,
+  KeyRound,
   LogIn,
   Menu,
   Plus,
@@ -44,6 +45,7 @@ const IKONLAR = {
   hesaplar: ShieldUser,
   girisler: LogIn,
   takvim: CalendarDays,
+  anahtar: KeyRound,
 };
 
 export type MenuIkonu = keyof typeof IKONLAR;

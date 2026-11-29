@@ -87,11 +87,10 @@ export default async function SistemAyarlariSayfasi() {
           <CardHeader>
             <CardTitle>Öğrenci ilk girişi</CardTitle>
             <CardDescription>
-              Şifresi olmayan öğrenciler okul numarasıyla girip kendi
-              şifrelerini belirler. Numarayı bilen başkasının hesabı
-              sahiplenmesini önlemek için, öğrenciler sınıfta toplu giriş yapana
-              kadar kapalı tutabilirsiniz. Şifresi olan öğrenciler bu ayardan
-              etkilenmez.
+              Şifresi olmayan öğrenciler okul numarası ve öğretmenin derste
+              oluşturduğu sınıf koduyla girip kendi şifrelerini belirler. Kod
+              yalnızca o sınıfa ve kısa süre geçerlidir. Bu ayar kapalıyken kod
+              olsa da ilk giriş yapılamaz; şifresi olan öğrenciler etkilenmez.
             </CardDescription>
             {sonDegisiklik("ilk_giris")}
           </CardHeader>

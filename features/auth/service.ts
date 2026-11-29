@@ -1,4 +1,5 @@
 import "server-only";
+import { kodGecerliMi } from "@/features/sinif-kodlari/service";
 import type { OturumPersonel } from "@/lib/auth/guard";
 import { oturumIzi, sifreDogrula, sifreHashle } from "@/lib/auth/hash";
 import { sistemAyarlari } from "@/lib/ayarlar";
@@ -27,17 +28,23 @@ export async function ogrenciGiris(okulNo: string, sifre: string): Promise<Oturu
   return { sub: o.id, rol: "ogrenci", sv: oturumIzi(o.sifre_hash, o.oturum_surumu) };
 }
 
-/** İlk giriş: şifre yalnızca daha önce belirlenmemişse ve sistemde ilk giriş açıksa yazılır. */
-export async function ogrenciSifreBelirle(okulNo: string, sifre: string): Promise<Oturum | null> {
-  if (!(await ilkGirisAcikMi())) return null;
+export type SifreBelirlemeSonucu = { durum: "tamam"; oturum: Oturum } | { durum: "kod" } | { durum: "hata" };
+
+/**
+ * İlk giriş: şifre yalnızca daha önce belirlenmemişse, sistemde ilk giriş açıksa ve öğrenci sınıfının geçerli
+ * etkinleştirme kodunu girdiyse yazılır. Kod yanlışsa "kod" döner (çağıran hatalı deneme sayar).
+ */
+export async function ogrenciSifreBelirle(okulNo: string, sifre: string, kod: string): Promise<SifreBelirlemeSonucu> {
+  if (!(await ilkGirisAcikMi())) return { durum: "hata" };
   const db = getDb();
   const o = await db.ogrenciByOkulNo(okulNo);
-  if (!o || o.sifre_hash) return null;
+  if (!o || o.sifre_hash) return { durum: "hata" };
+  if (!(await kodGecerliMi(o.sinif_id, kod))) return { durum: "kod" };
   const hash = await sifreHashle(sifre);
-  if (!(await db.ogrenciSifreBelirle(o.id, hash))) return null;
+  if (!(await db.ogrenciSifreBelirle(o.id, hash))) return { durum: "hata" };
   const sinif = await db.sinif(o.sinif_id);
-  await islemKaydet(o, "sifre", "İlk girişte şifresini belirledi", ogrenciEtiketi(o, sinif?.ad));
-  return { sub: o.id, rol: "ogrenci", sv: oturumIzi(hash, o.oturum_surumu) };
+  await islemKaydet(o, "sifre", "İlk girişte sınıf koduyla şifresini belirledi", ogrenciEtiketi(o, sinif?.ad));
+  return { durum: "tamam", oturum: { sub: o.id, rol: "ogrenci", sv: oturumIzi(hash, o.oturum_surumu) } };
 }
 
 export async function personelBilgisi(id: string) {

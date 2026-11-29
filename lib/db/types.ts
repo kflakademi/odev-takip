@@ -8,6 +8,16 @@ export interface Sinif {
   ad: string;
 }
 
+/** Sınıf etkinleştirme kodu: ilk girişte şifre belirleyecek öğrenci bu kodu girer (bkz. 0017_sinif_kodlari). */
+export interface SinifKodu {
+  id: string;
+  sinif_id: string;
+  kod: string;
+  olusturan_id: string | null;
+  bitis: string;
+  created_at: string;
+}
+
 export interface Ders {
   id: string;
   ad: string;
@@ -225,6 +235,15 @@ export interface Db {
   ): Promise<void>;
   /** Öğrenciyi ve teslim kayıtlarını siler. */
   ogrenciSil(id: string): Promise<void>;
+
+  /** Sınıfın geçerli kodunu sonlandırıp yenisini yazar (bir sınıfın aynı anda tek geçerli kodu olur). */
+  sinifKoduOlustur(k: Pick<SinifKodu, "sinif_id" | "kod" | "olusturan_id" | "bitis">): Promise<SinifKodu>;
+  /** Verilen sınıfların süresi dolmamış kodları. */
+  gecerliSinifKodlari(sinifIdleri: string[]): Promise<SinifKodu[]>;
+  /** Kodu süresinden önce kapatır; kod o sınıfa ait ve hâlâ geçerliyse true. */
+  sinifKoduSonlandir(id: string, sinifId: string): Promise<boolean>;
+  /** Süresi verilen zamandan önce dolmuş kodları siler. */
+  eskiSinifKodlariniSil(once: Date): Promise<void>;
 
   atamalar(): Promise<DersAtamasi[]>;
   ogretmenAtamalari(ogretmenId: string): Promise<DersAtamasi[]>;

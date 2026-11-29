@@ -16,10 +16,13 @@ export function OgrenciGirisFormu({ turnstile }: { turnstile: { acik: boolean; s
   const [durum, eylem, bekliyor] = useActionState(ogrenciGirisAction, BASLANGIC);
   // Şifre belirleme adımında buton, kurallar sağlanıp şifreler eşleşince açılır.
   const [sifreHazir, setSifreHazir] = useState(false);
+  // İlk girişte öğretmenin verdiği 6 haneli sınıf kodu (boşluklar sayılmaz).
+  const [kod, setKod] = useState("");
+  const kodHazir = kod.replace(/\s/g, "").length === 6;
   // Güvenlik kutusu yalnızca şifre adımlarında; onaylanana kadar düğme kapalıdır.
   const [dogrulandi, setDogrulandi] = useState(false);
   const kutuGerekli = turnstile.acik && durum.adim !== "okul-no";
-  const butonKapali = bekliyor || (durum.adim === "sifre-belirle" && !sifreHazir) || (kutuGerekli && !dogrulandi);
+  const butonKapali = bekliyor || (durum.adim === "sifre-belirle" && (!sifreHazir || !kodHazir)) || (kutuGerekli && !dogrulandi);
 
   return (
     <form action={eylem} className="space-y-5" noValidate>
@@ -55,6 +58,7 @@ export function OgrenciGirisFormu({ turnstile }: { turnstile: { acik: boolean; s
             disabled={bekliyor}
             onClick={() => {
               setSifreHazir(false);
+              setKod("");
               const fd = new FormData();
               fd.set("islem", "geri");
               startTransition(() => eylem(fd));
@@ -88,8 +92,33 @@ export function OgrenciGirisFormu({ turnstile }: { turnstile: { acik: boolean; s
 
       {durum.adim === "sifre-belirle" && (
         <>
-          <p className="text-sm text-muted-foreground">İlk girişin. Kendine bir şifre belirle ve bu şifreyi unutma.</p>
-          <SifreAlanlari onHazir={setSifreHazir} otomatikOdak />
+          <p className="text-sm text-muted-foreground">
+            İlk girişin. Öğretmeninin derste verdiği sınıf kodunu yaz, sonra kendine bir şifre belirle ve bu şifreyi
+            unutma.
+          </p>
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5">
+              <Label htmlFor="kod">Öğretmen kodu</Label>
+              <YardimIpucu etiket="Öğretmen kodu">
+                Öğretmenin derste tahtaya 6 haneli bir kod yazar. Kod birkaç dakika geçerlidir; süresi dolduysa
+                öğretmeninden yeni kod iste.
+              </YardimIpucu>
+            </div>
+            <Input
+              id="kod"
+              name="kod"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="000000"
+              maxLength={7}
+              value={kod}
+              onChange={(e) => setKod(e.target.value.replace(/[^0-9\s]/g, ""))}
+              className="h-11 text-center font-mono text-lg tracking-[0.3em]"
+              autoFocus
+              required
+            />
+          </div>
+          <SifreAlanlari onHazir={setSifreHazir} />
         </>
       )}
 
