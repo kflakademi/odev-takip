@@ -45,3 +45,6 @@ next-env.d.ts
 # yerel geliştirme araçları (proje kimliği ve kişisel ayarlar repoya girmez)
 .mcp.json
 .claude/
+
+# KFL Akademi tanıtım sayfası ayrı geliştiriliyor; bu repoya girmez
+landing/
