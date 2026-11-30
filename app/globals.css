@@ -214,3 +214,22 @@
     cursor: pointer;
   }
 }
+
+/*
+ * Giriş ekranlarının arka planı (KFL Akademi sitesindeki giriş bölümüyle aynı): ince ızgara ve ortada yumuşak ışık,
+ * kenarlara doğru kaybolur. Sabit konumlu; içeriğin arkasında kalır, tıklamayı engellemez.
+ */
+@layer components {
+  .kareli-zemin {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 50% at 50% 40%, color-mix(in oklch, var(--foreground) 7%, transparent), transparent 70%),
+      linear-gradient(to right, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px) 0 0 / 3.5rem 3.5rem,
+      linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px) 0 0 / 3.5rem 3.5rem;
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 42%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(70% 60% at 50% 42%, #000 30%, transparent 100%);
+  }
+}

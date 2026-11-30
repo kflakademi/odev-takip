@@ -21,6 +21,7 @@ const SECENEKLER = [
 export default function AnaSayfa() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-4 py-12">
+      <div className="kareli-zemin" aria-hidden />
       <div className="space-y-2 text-center">
         <Image src="/logo.png" alt="Keşan Fen Lisesi logosu" width={64} height={64} className="mx-auto size-16" priority />
         <h1 className="text-2xl font-semibold tracking-tight">KFL Ödev Takip</h1>
