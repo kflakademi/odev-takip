@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className={`${inter.className} flex min-h-full flex-col`}>
         {children}
         {/* Alt bilgi: içerik genişliğinde ince bir çizginin altında.
-            Telefon ve tablette iki satır: üstte "telif · KVKK" solda, geliştirici sağda; altta KFL Akademi solda, tema sağda.
+            Telefon ve tablette iki satır: üstte "telif · KVKK ve gizlilik" solda, tema sağda; altta KFL Akademi solda, geliştirici sağda.
             md ve üstünde tek satır: telif · KFL Akademi · KVKK solda, geliştirici ve tema sağda (sıra `order` ile kurulur). */}
         <footer className="mt-auto">
           <div className="mx-auto max-w-5xl px-4 pb-6">
@@ -42,11 +42,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <div className="flex min-w-0 items-center gap-2 md:contents">
                 <span className="font-medium whitespace-nowrap text-foreground/80 md:order-1">© 2026 Keşan Fen Lisesi</span>
                 <Nokta className="md:order-4" />
-                <Link href="/gizlilik" aria-label="KVKK ve gizlilik" className={ALT_BAGLANTI + " whitespace-nowrap md:order-5 md:mr-auto"}>
-                  KVKK<span className="hidden md:inline"> ve gizlilik</span>
+                <Link href="/gizlilik" className={ALT_BAGLANTI + " whitespace-nowrap md:order-5 md:mr-auto"}>
+                  KVKK ve gizlilik
                 </Link>
               </div>
-              <span className="justify-self-end whitespace-nowrap md:order-6">Software: egeoozzdemir</span>
+              <TemaSecici className="justify-self-end md:order-7" />
               <div className="flex items-center md:contents">
                 <Nokta className="hidden md:order-2 md:block" />
                 <span className="whitespace-nowrap md:order-3">
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   projesidir
                 </span>
               </div>
-              <TemaSecici className="justify-self-end md:order-7" />
+              <span className="justify-self-end whitespace-nowrap md:order-6">Software: egeoozzdemir</span>
             </div>
           </div>
         </footer>
