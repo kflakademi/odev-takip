@@ -17,6 +17,13 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const ALT_BAGLANTI =
+  "rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
+
+function Nokta({ className }: { className?: string }) {
+  return <span className={`size-1 shrink-0 rounded-full bg-border ${className ?? ""}`} aria-hidden />;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // Tema sınıfı sayfa çizilmeden önce betikle eklenir; sunucu çıktısından farkı beklenen bir farktır.
@@ -26,33 +33,33 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className={`${inter.className} flex min-h-full flex-col`}>
         {children}
-        {/* Alt bilgi: içerik genişliğinde ince bir çizgi; solda telif, KFL Akademi ve gizlilik, sağda geliştirici ve tema.
-            Telefonda iki satır: üstte telif ve KFL Akademi iki uçta, altta gizlilik solda / geliştirici ve tema sağda. */}
+        {/* Alt bilgi: içerik genişliğinde ince bir çizgi altında sola hizalı bilgiler, sağda tema anahtarı.
+            Telefon ve tablette bilgiler alt alta üç satır (geliştirici gizlilikle aynı satırda); md ve üstünde tek satır,
+            geliştirici adı sağda tema anahtarının yanında. */}
         <footer className="mt-auto">
           <div className="mx-auto max-w-5xl px-4 pb-6">
-            <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-t border-border/60 pt-5 text-xs text-muted-foreground sm:flex">
-              <div className="col-span-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:contents">
-                <span className="font-medium whitespace-nowrap text-foreground/80">© 2026 Keşan Fen Lisesi</span>
-                <span className="hidden size-1 rounded-full bg-border sm:block" aria-hidden />
-                <span className="whitespace-nowrap">
+            <div className="flex items-start justify-between gap-4 border-t border-border/60 pt-5 text-xs leading-5 text-muted-foreground md:items-center">
+              <div className="flex min-w-0 flex-col gap-1 md:flex-row md:items-center md:gap-3">
+                <span className="font-medium text-foreground/80">© 2026 Keşan Fen Lisesi</span>
+                <Nokta className="hidden md:block" />
+                <span>
                   Bir{" "}
-                  <a
-                    href="https://kflakademi.vercel.app"
-                    target="_blank"
-                    rel="noopener"
-                    className="rounded-sm font-medium text-foreground/80 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
+                  <a href="https://kflakademi.vercel.app" target="_blank" rel="noopener" className={ALT_BAGLANTI + " font-medium text-foreground/80"}>
                     KFL Akademi
                   </a>{" "}
                   projesidir
                 </span>
+                <Nokta className="hidden md:block" />
+                <span className="flex flex-wrap items-center gap-x-3">
+                  <Link href="/gizlilik" className={ALT_BAGLANTI}>
+                    KVKK ve gizlilik
+                  </Link>
+                  <Nokta className="md:hidden" />
+                  <span className="md:hidden">Software: egeoozzdemir</span>
+                </span>
               </div>
-              <span className="hidden size-1 rounded-full bg-border sm:block" aria-hidden />
-              <Link href="/gizlilik" className="justify-self-start rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 sm:mr-auto">
-                KVKK ve gizlilik
-              </Link>
-              <div className="flex items-center gap-3">
-                <span className="whitespace-nowrap">Software: egeoozzdemir</span>
+              <div className="flex shrink-0 items-center gap-3">
+                <span className="hidden md:inline">Software: egeoozzdemir</span>
                 <TemaSecici />
               </div>
             </div>
