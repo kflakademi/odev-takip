@@ -20,6 +20,7 @@ export function PanelCercevesi({
   ustEk,
   cikis,
   genis = false,
+  kareli = false,
   children,
 }: {
   anaSayfa: string;
@@ -31,6 +32,8 @@ export function PanelCercevesi({
   ustEk?: ReactNode;
   cikis: ReactNode;
   genis?: boolean;
+  /** Arka planda giriş ekranlarındaki ince ızgara (üstte yoğun, aşağı doğru kaybolur). */
+  kareli?: boolean;
   children: ReactNode;
 }) {
   const kap = genis ? "max-w-5xl" : "max-w-2xl";
@@ -39,6 +42,7 @@ export function PanelCercevesi({
   const kalabalik = baglantilar.length + (eylem ? 1 : 0) > 3;
   return (
     <div className="flex min-h-full flex-1 flex-col">
+      {kareli && <div className="kareli-zemin kareli-zemin-panel" aria-hidden />}
       <CanliYenileme />
       <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur">
         {/* Header içerikten bağımsız olarak geniş: dar panellerde (öğrenci, öğretmen) de yatay menü sıkışmaz. */}

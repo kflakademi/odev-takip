@@ -18,6 +18,7 @@ export default function OgretmenLayout({ children }: LayoutProps<"/ogretmen">) {
       eylem={{ href: "/ogretmen/odevler/yeni", etiket: "Ödev ver" }}
       cikis={<CikisButonu />}
       genis
+      kareli
     >
       {children}
     </PanelCercevesi>

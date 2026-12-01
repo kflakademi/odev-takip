@@ -11,7 +11,7 @@ const BAGLANTILAR: MenuBaglantisi[] = [
 
 export default function OgrenciLayout({ children }: LayoutProps<"/ogrenci">) {
   return (
-    <PanelCercevesi anaSayfa="/ogrenci" rolEtiketi="Öğrenci" baglantilar={BAGLANTILAR} cikis={<CikisButonu />}>
+    <PanelCercevesi anaSayfa="/ogrenci" rolEtiketi="Öğrenci" baglantilar={BAGLANTILAR} cikis={<CikisButonu />} kareli>
       {children}
     </PanelCercevesi>
   );
