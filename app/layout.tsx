@@ -26,22 +26,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className={`${inter.className} flex min-h-full flex-col`}>
         {children}
-        {/* Alt bilgi: içerik genişliğinde ince bir çizgi; solda bilgiler (telefonda iki satır), sağda tema anahtarı. */}
+        {/* Alt bilgi: içerik genişliğinde ince bir çizgi; solda telif ve gizlilik, sağda geliştirici ve tema anahtarı.
+            Telefonda telif üstte tek satır, altında gizlilik solda / geliştirici ve tema sağda. */}
         <footer className="mt-auto">
           <div className="mx-auto max-w-5xl px-4 pb-6">
-            <div className="flex items-center justify-between gap-4 border-t border-border/60 pt-5 text-xs text-muted-foreground">
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-                <span className="font-medium text-foreground/80">© 2026 Keşan Fen Lisesi – KFL Akademi</span>
-                <span className="hidden size-1 rounded-full bg-border sm:block" aria-hidden />
-                <span className="flex items-center gap-3">
-                  <Link href="/gizlilik" className="rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
-                    KVKK ve gizlilik
-                  </Link>
-                  <span className="size-1 rounded-full bg-border" aria-hidden />
-                  <span>Software: egeoozzdemir</span>
-                </span>
+            <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-t border-border/60 pt-5 text-xs text-muted-foreground sm:flex">
+              <span className="col-span-2 font-medium text-foreground/80">© 2026 Keşan Fen Lisesi – KFL Akademi</span>
+              <span className="hidden size-1 rounded-full bg-border sm:block" aria-hidden />
+              <Link href="/gizlilik" className="justify-self-start rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 sm:mr-auto">
+                KVKK ve gizlilik
+              </Link>
+              <div className="flex items-center gap-3">
+                <span>Software: egeoozzdemir</span>
+                <TemaSecici />
               </div>
-              <TemaSecici />
             </div>
           </div>
         </footer>
