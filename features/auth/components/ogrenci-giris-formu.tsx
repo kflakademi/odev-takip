@@ -104,9 +104,9 @@ function IlkGirisBilgisi() {
         Şifren okul numaran, bir nokta ve TC kimlik numaranın son 4 hanesinden oluşur.
       </p>
       <p className="rounded-md bg-background px-3 py-2">
-        Okul no <span className="font-medium tabular-nums">160</span>, TC son 4 hane{" "}
-        <span className="font-medium tabular-nums">2820</span> ise şifre:{" "}
-        <span className="font-mono font-medium">160.2820</span>
+        Okul no <span className="font-medium tabular-nums">999</span>, TC son 4 hane{" "}
+        <span className="font-medium tabular-nums">1111</span> ise şifre:{" "}
+        <span className="font-mono font-medium">999.1111</span>
       </p>
       <p className="text-muted-foreground">
         Giriş yapınca kendine yeni bir şifre belirlersin ve sonraki girişlerde onu kullanırsın. Şifreni unutursan

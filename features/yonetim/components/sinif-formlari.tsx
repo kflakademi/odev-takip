@@ -74,7 +74,7 @@ export function OgrenciEkleFormu({ eylem }: { eylem: FormEylemi }) {
         Öğrenci ekle
       </Button>
       <p className="text-xs text-muted-foreground">
-        İlk şifre okul no ve TC son 4 haneden oluşur (ör. 160.2820). Öğrenci bununla girip kendi şifresini belirler. TC
+        İlk şifre okul no ve TC son 4 haneden oluşur (ör. 999.1111). Öğrenci bununla girip kendi şifresini belirler. TC
         haneleri saklanmaz.
       </p>
     </form>

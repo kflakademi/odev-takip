@@ -206,7 +206,7 @@ export async function sifreSifirlaAction(
   return {
     tamam: true,
     mesaj:
-      "Şifre sıfırlandı. Öğrenci okul numarası ve TC kimlik numarasının son 4 hanesiyle (ör. 160.2820) girip yeni şifresini belirleyecek.",
+      "Şifre sıfırlandı. Öğrenci okul numarası ve TC kimlik numarasının son 4 hanesiyle (ör. 999.1111) girip yeni şifresini belirleyecek.",
   };
 }
 

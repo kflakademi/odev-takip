@@ -89,7 +89,7 @@ export default async function SistemAyarlariSayfasi() {
             <CardDescription>
               Kendi şifresi olmayan (yeni veya şifresi sıfırlanmış) öğrenciler
               okul numarası ve TC kimlik numarasının son 4 hanesiyle (ör.
-              160.2820) girip kendi şifrelerini belirler. Bu ayar kapalıyken ilk
+              999.1111) girip kendi şifrelerini belirler. Bu ayar kapalıyken ilk
               giriş yapılamaz; şifresi olan öğrenciler etkilenmez.
             </CardDescription>
             {sonDegisiklik("ilk_giris")}

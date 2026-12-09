@@ -49,7 +49,7 @@ npm run import:ogrenciler -- ogrenciler.csv             # okul_no,ad,soyad,sinif
 
 - CSV UTF-8 olmalı; virgül veya noktalı virgül ayraç kabul edilir (Excel'in Türkçe çıktısı dahil).
 - Öğrenci aktarımı tekrar çalıştırılabilir: okul numarasına göre günceller, öğrencinin kendi şifresine dokunmaz.
-- `tc_son4` sütunu (TC kimlik numarasının son 4 hanesi) öğrencinin ilk şifresini `okulno.tcson4` (ör. `160.2820`) olarak tanımlar. Yalnızca hash'i saklanır. Sütun yoksa veya hücre boşsa mevcut ilk şifre korunur; ilk şifresi olmayan öğrenci giriş yapamaz.
+- `tc_son4` sütunu (TC kimlik numarasının son 4 hanesi) öğrencinin ilk şifresini `okulno.tcson4` (ör. `999.1111`) olarak tanımlar. Yalnızca hash'i saklanır. Sütun yoksa veya hücre boşsa mevcut ilk şifre korunur; ilk şifresi olmayan öğrenci giriş yapamaz.
 - `hesap:olustur` şifreyi komut satırından gizli olarak sorar; şifre dosyaya yazılmaz.
 
 Geri alma: `supabase/rollback/0001_init_down.sql` tüm tabloları ve bucket'ı siler. Bu dosya bilinçli olarak migrations klasörünün dışındadır ve yalnızca elle çalıştırılmalıdır.
