@@ -44,11 +44,12 @@ Gerçek anahtarlar yalnızca `.env.local` (yerel) veya barındırma ortamının 
 ```bash
 npm run hesap:olustur                                   # her öğretmen ve idare için tekrarlayın
 npm run import:atamalar -- atamalar.csv                 # kullanici_adi,ders,sinif
-npm run import:ogrenciler -- ogrenciler.csv             # okul_no,ad,soyad,sinif
+npm run import:ogrenciler -- ogrenciler.csv             # okul_no,ad,soyad,sinif[,tc_son4]
 ```
 
 - CSV UTF-8 olmalı; virgül veya noktalı virgül ayraç kabul edilir (Excel'in Türkçe çıktısı dahil).
-- Öğrenci aktarımı tekrar çalıştırılabilir: okul numarasına göre günceller, öğrenci şifrelerine dokunmaz.
+- Öğrenci aktarımı tekrar çalıştırılabilir: okul numarasına göre günceller, öğrencinin kendi şifresine dokunmaz.
+- `tc_son4` sütunu (TC kimlik numarasının son 4 hanesi) öğrencinin ilk şifresini `okulno.tcson4` (ör. `160.2820`) olarak tanımlar. Yalnızca hash'i saklanır. Sütun yoksa veya hücre boşsa mevcut ilk şifre korunur; ilk şifresi olmayan öğrenci giriş yapamaz.
 - `hesap:olustur` şifreyi komut satırından gizli olarak sorar; şifre dosyaya yazılmaz.
 
 Geri alma: `supabase/rollback/0001_init_down.sql` tüm tabloları ve bucket'ı siler. Bu dosya bilinçli olarak migrations klasörünün dışındadır ve yalnızca elle çalıştırılmalıdır.
@@ -63,7 +64,7 @@ Geri alma: `supabase/rollback/0001_init_down.sql` tüm tabloları ve bucket'ı s
 - Deneme yanılma koruması: 15 dakikada bir hesaba 10, bir IP adresinden 50 hatalı girişten sonra giriş geçici olarak durur (`features/auth/sinirlama.ts`).
 - Güvenlik başlıkları (`next.config.ts`): çerçeve içine alınma engeli, `nosniff`, referrer politikası.
 - İdare, Yönetim ekranından sınıf (oluştur, adlandır, boşsa sil), öğrenci (ekle, düzenle, taşı, sil) ve öğretmen ile ders ataması yönetir. Öğrenci silinince teslimleri ve fotoğrafları da silinir.
-- İlk girişte öğrenci yalnızca okul numarasıyla şifre belirler. Başkası önce davranıp hesabı sahiplenirse, öğretmen (kendi sınıfları) veya idare şifreyi sıfırlar; sıfırlama açık oturumları da kapatır.
+- Kendi şifresi olmayan öğrenci `okulno.tcson4` ilk şifresiyle girer ve panellere geçmeden kendi şifresini belirlemek zorundadır. Öğretmen (kendi sınıfları) veya idare şifreyi sıfırlayınca öğrenci yine bu ilk şifreye döner; sıfırlama açık oturumları da kapatır. İlk şifre 4 haneli olduğundan tahmine karşı giriş deneme sınırı ve isteğe bağlı Turnstile doğrulaması uygulanır.
 
 ## Fotoğraflar ve saklama
 

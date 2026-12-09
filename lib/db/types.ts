@@ -8,16 +8,6 @@ export interface Sinif {
   ad: string;
 }
 
-/** Sınıf etkinleştirme kodu: ilk girişte şifre belirleyecek öğrenci bu kodu girer (bkz. 0017_sinif_kodlari). */
-export interface SinifKodu {
-  id: string;
-  sinif_id: string;
-  kod: string;
-  olusturan_id: string | null;
-  bitis: string;
-  created_at: string;
-}
-
 export interface Ders {
   id: string;
   ad: string;
@@ -41,7 +31,10 @@ export interface Ogrenci {
   ad: string;
   soyad: string;
   sinif_id: string;
+  /** Öğrencinin kendi şifresi; boşsa (hiç belirlenmedi veya sıfırlandı) ilk şifreyle girer. */
   sifre_hash: string | null;
+  /** "okulno.tcson4" ilk şifresinin hash'i; boşsa öğrencinin giriş bilgisi henüz tanımlanmamıştır. */
+  ilk_sifre_hash: string | null;
   oturum_surumu: number;
 }
 
@@ -231,19 +224,10 @@ export interface Db {
   ): Promise<Ogrenci | null>;
   ogrenciGuncelle(
     id: string,
-    alanlar: Pick<Ogrenci, "ad" | "soyad" | "sinif_id">,
+    alanlar: Pick<Ogrenci, "ad" | "soyad" | "sinif_id"> & Partial<Pick<Ogrenci, "ilk_sifre_hash">>,
   ): Promise<void>;
   /** Öğrenciyi ve teslim kayıtlarını siler. */
   ogrenciSil(id: string): Promise<void>;
-
-  /** Sınıfın geçerli kodunu sonlandırıp yenisini yazar (bir sınıfın aynı anda tek geçerli kodu olur). */
-  sinifKoduOlustur(k: Pick<SinifKodu, "sinif_id" | "kod" | "olusturan_id" | "bitis">): Promise<SinifKodu>;
-  /** Verilen sınıfların süresi dolmamış kodları. */
-  gecerliSinifKodlari(sinifIdleri: string[]): Promise<SinifKodu[]>;
-  /** Kodu süresinden önce kapatır; kod o sınıfa ait ve hâlâ geçerliyse true. */
-  sinifKoduSonlandir(id: string, sinifId: string): Promise<boolean>;
-  /** Süresi verilen zamandan önce dolmuş kodları siler. */
-  eskiSinifKodlariniSil(once: Date): Promise<void>;
 
   atamalar(): Promise<DersAtamasi[]>;
   ogretmenAtamalari(ogretmenId: string): Promise<DersAtamasi[]>;

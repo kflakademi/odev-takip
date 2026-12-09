@@ -14,6 +14,11 @@ export function sifreDogrula(sifre: string, hash: string | null): Promise<boolea
   return bcrypt.compare(sifre, hash ?? SAHTE_HASH).then((ok) => ok && hash !== null);
 }
 
+/** Öğrenci ilk şifresi "okulno.tcson4" biçimindedir (ör. 160.2820); yalnızca hash'i saklanır. */
+export function ilkSifreHashle(okulNo: string, tcSon4: string): Promise<string> {
+  return sifreHashle(`${okulNo}.${tcSon4}`);
+}
+
 /** Şifre değişince (veya sıfırlanınca) eski oturumları geçersiz kılmak için oturuma yazılan kısa iz. */
 export function sifreSurumu(hash: string): string {
   return createHash("sha256").update(hash).digest("base64url").slice(0, 16);

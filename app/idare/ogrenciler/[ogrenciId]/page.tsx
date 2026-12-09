@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClipboardList, School } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BosDurum } from "@/components/shared/bos-durum";
 import { OranCubugu } from "@/components/shared/oran-cubugu";
 import { SayfaBasligi } from "@/components/shared/sayfa-basligi";
 import { SifreSifirlaButonu } from "@/features/auth/components/sifre-sifirla-butonu";
+import { HesapRozeti } from "@/features/siniflar/components/hesap-rozeti";
 import { DersOzetKartlari, OgrenciOdevGecmisi } from "@/features/siniflar/components/ogrenci-gecmisi";
 import { ogrenciGecmisi } from "@/features/siniflar/service";
 import { personelGerekli } from "@/lib/auth/guard";
@@ -56,9 +56,7 @@ export default async function OgrenciGecmisiSayfasi(props: PageProps<"/idare/ogr
         aciklama={
           <>
             {ogrenci.okul_no} · {ogrenci.sinifAdi}
-            <Badge variant={ogrenci.sifreBelirlendi ? "secondary" : "outline"} className="ml-2 align-middle">
-              {ogrenci.sifreBelirlendi ? "Aktif" : "Şifre belirlenmedi"}
-            </Badge>
+            <HesapRozeti durum={ogrenci} className="ml-2 align-middle" />
           </>
         }
         geri={{ href: "/idare/ogrenciler", etiket: "Öğrenciler" }}

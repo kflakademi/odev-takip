@@ -35,8 +35,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  // İlk şifre ekranı her personel rolüne açıktır ama oturum ister.
-  if (pathname === "/ilk-sifre" && !oturum) return NextResponse.redirect(new URL("/giris/personel", request.url));
+  // İlk şifre ekranı her role açıktır ama oturum ister.
+  if (pathname === "/ilk-sifre" && !oturum) return NextResponse.redirect(new URL("/", request.url));
 
   const bolum = Object.keys(KORUNAN).find((p) => pathname === p || pathname.startsWith(`${p}/`));
 

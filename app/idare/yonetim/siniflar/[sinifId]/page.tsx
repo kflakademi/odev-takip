@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { HesapRozeti } from "@/features/siniflar/components/hesap-rozeti";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { OnayliIslemButonu } from "@/components/shared/onayli-islem-butonu";
@@ -76,7 +76,10 @@ export default async function SinifYonetimSayfasi(props: PageProps<"/idare/yonet
         <Card className="pb-0">
           <CardHeader>
             <CardTitle>Öğrenciler</CardTitle>
-            <CardDescription>Düzenle ile ad, soyad ve sınıf değiştirilebilir.</CardDescription>
+            <CardDescription>
+              Düzenle ile ad, soyad, sınıf ve TC son 4 hane değiştirilebilir. &quot;Giriş bilgisi eksik&quot; olan
+              öğrencinin TC son 4 hanesi girilmemiştir; giriş yapamaz.
+            </CardDescription>
           </CardHeader>
           <Table>
             <TableHeader>
@@ -106,11 +109,7 @@ export default async function SinifYonetimSayfasi(props: PageProps<"/idare/yonet
                         </Link>
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
-                        {o.sifreBelirlendi ? (
-                          <Badge variant="secondary">Aktif</Badge>
-                        ) : (
-                          <Badge variant="outline">Şifre belirlenmedi</Badge>
-                        )}
+                        <HesapRozeti durum={o} />
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap justify-end gap-1">

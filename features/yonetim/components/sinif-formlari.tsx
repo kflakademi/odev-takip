@@ -43,10 +43,22 @@ export function OgrenciEkleFormu({ eylem }: { eylem: FormEylemi }) {
   const [durum, gonder, bekliyor] = useActionState(eylem, undefined);
   return (
     <form action={gonder} className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="yeni-okul-no">Okul no</Label>
           <Input id="yeni-okul-no" name="okulNo" inputMode="numeric" maxLength={20} required />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="yeni-tc-son4">TC son 4 hane</Label>
+          <Input
+            id="yeni-tc-son4"
+            name="tcSon4"
+            inputMode="numeric"
+            autoComplete="off"
+            pattern="[0-9]{4}"
+            maxLength={4}
+            required
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="yeni-ad">Ad</Label>
@@ -61,7 +73,10 @@ export function OgrenciEkleFormu({ eylem }: { eylem: FormEylemi }) {
       <Button type="submit" disabled={bekliyor}>
         Öğrenci ekle
       </Button>
-      <p className="text-xs text-muted-foreground">Öğrenci ilk girişte okul numarasıyla kendi şifresini belirler.</p>
+      <p className="text-xs text-muted-foreground">
+        İlk şifre okul no ve TC son 4 haneden oluşur (ör. 160.2820). Öğrenci bununla girip kendi şifresini belirler. TC
+        haneleri saklanmaz.
+      </p>
     </form>
   );
 }
@@ -122,6 +137,21 @@ export function OgrenciDuzenleButonu({
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="duzenle-tc-son4">TC son 4 hane</Label>
+            <Input
+              id="duzenle-tc-son4"
+              name="tcSon4"
+              inputMode="numeric"
+              autoComplete="off"
+              pattern="[0-9]{4}"
+              maxLength={4}
+              placeholder="Değiştirmeyecekseniz boş bırakın"
+            />
+            <p className="text-xs text-muted-foreground">
+              Yalnızca ilk şifreyi (okul no.TC son 4) değiştirir. Öğrencinin kendi belirlediği şifre etkilenmez.
+            </p>
           </div>
           <FormMesaji hata={durum?.hata} />
           <Button type="submit" disabled={bekliyor}>

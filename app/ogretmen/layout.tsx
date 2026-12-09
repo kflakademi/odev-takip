@@ -5,7 +5,6 @@ import { CikisButonu } from "@/features/auth/components/cikis-butonu";
 const BAGLANTILAR: MenuBaglantisi[] = [
   { href: "/ogretmen", etiket: "Dersliklerim", ikon: "ev" },
   { href: "/ogretmen/odevler", etiket: "Ödevler", ikon: "odevler" },
-  { href: "/ogretmen/kod", etiket: "Kod oluştur", ikon: "anahtar" },
   { href: "/ogretmen/ayarlar", etiket: "Ayarlar", ikon: "ayarlar" },
 ];
 

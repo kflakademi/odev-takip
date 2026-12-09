@@ -54,15 +54,11 @@ export const sifreSchema = z
 
 export const ogrenciGirisSchema = z.object({ okulNo: okulNoSchema, sifre: z.string().min(1, "Şifrenizi girin.") });
 
-/** Öğretmenin verdiği 6 haneli sınıf kodu; arada boşluk yazılmışsa atılır. */
-const sinifKoduSchema = z.preprocess(
-  (s) => (typeof s === "string" ? s.replace(/\s/g, "") : s),
-  z.string().regex(/^[0-9]{6}$/, "Öğretmeninin verdiği 6 haneli kodu yaz."),
+/** Öğrenci ilk şifresinin ikinci parçası: TC kimlik numarasının son 4 hanesi. */
+export const tcSon4Schema = z.preprocess(
+  kirp,
+  z.string().regex(/^[0-9]{4}$/, "TC kimlik numarasının son 4 hanesini girin."),
 );
-
-export const sifreBelirleSchema = z
-  .object({ okulNo: okulNoSchema, kod: sinifKoduSchema, sifre: sifreSchema, sifreTekrar: z.string() })
-  .refine((v) => v.sifre === v.sifreTekrar, { message: "Şifreler eşleşmiyor.", path: ["sifreTekrar"] });
 
 const kucukHarf = (s: unknown) => (typeof s === "string" ? s.trim().toLocaleLowerCase("tr") : s);
 
@@ -164,7 +160,12 @@ export const ogrenciGuncelleSchema = z.object({
   sinifId: z.uuid("Sınıf seçin."),
 });
 
-export const ogrenciOlusturSchema = ogrenciGuncelleSchema.extend({ okulNo: okulNoSchema });
+export const ogrenciOlusturSchema = ogrenciGuncelleSchema.extend({ okulNo: okulNoSchema, tcSon4: tcSon4Schema });
+
+/** Düzenlemede TC son 4 hane isteğe bağlıdır: boş bırakılırsa ilk şifre değişmez. */
+export const ogrenciDuzenleSchema = ogrenciGuncelleSchema.extend({
+  tcSon4: z.preprocess((s) => (kirp(s) === "" ? undefined : s), tcSon4Schema.optional()),
+});
 
 export const sifreDegistirSchema = z
   .object({ mevcutSifre: z.string().min(1, "Mevcut şifrenizi girin."), sifre: sifreSchema, sifreTekrar: z.string() })

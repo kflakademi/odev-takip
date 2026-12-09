@@ -40,8 +40,8 @@ export function SifreSifirlaButonu({ ogrenciId, ogrenciAdi }: { ogrenciId: strin
         <DialogHeader>
           <DialogTitle>Şifre sıfırlansın mı?</DialogTitle>
           <DialogDescription>
-            {ogrenciAdi} adlı öğrencinin şifresi silinecek ve açık oturumları kapanacak. Öğrenci bir sonraki girişte
-            okul numarasıyla yeni şifre belirleyecek.
+            {ogrenciAdi} adlı öğrencinin şifresi silinecek ve açık oturumları kapanacak. Öğrenci okul numarası ve TC
+            kimlik numarasının son 4 hanesiyle (ör. 160.2820) girip yeni şifresini belirleyecek.
           </DialogDescription>
         </DialogHeader>
         <FormMesaji hata={sonuc?.hata} mesaj={sonuc?.mesaj} />

@@ -6,7 +6,7 @@ import { personelGerekli } from "@/lib/auth/guard";
 import {
   atamaSchema,
   ilkHata,
-  ogrenciGuncelleSchema,
+  ogrenciDuzenleSchema,
   ogrenciOlusturSchema,
   ogretmenOlusturSchema,
   personelBilgiSchema,
@@ -84,6 +84,7 @@ export async function ogrenciEkleAction(sinifId: string, _: FormDurumu, fd: Form
     okulNo: fd.get("okulNo"),
     ad: fd.get("ad"),
     soyad: fd.get("soyad"),
+    tcSon4: fd.get("tcSon4"),
     sinifId,
   });
   if (!v.success) return { hata: ilkHata(v.error) };
@@ -93,7 +94,12 @@ export async function ogrenciEkleAction(sinifId: string, _: FormDurumu, fd: Form
 export async function ogrenciGuncelleAction(ogrenciId: string, _: FormDurumu, fd: FormData): Promise<FormDurumu> {
   const idare = await personelGerekli("idare");
   const id = uuidSchema.safeParse(ogrenciId);
-  const v = ogrenciGuncelleSchema.safeParse({ ad: fd.get("ad"), soyad: fd.get("soyad"), sinifId: fd.get("sinifId") });
+  const v = ogrenciDuzenleSchema.safeParse({
+    ad: fd.get("ad"),
+    soyad: fd.get("soyad"),
+    sinifId: fd.get("sinifId"),
+    tcSon4: fd.get("tcSon4") ?? "",
+  });
   if (!id.success) return { hata: "Öğrenci bulunamadı." };
   if (!v.success) return { hata: ilkHata(v.error) };
   return sonuc(await yonetim.ogrenciGuncelle(idare, id.data, v.data), "Öğrenci bilgileri güncellendi.");

@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   ILK_SIFRE_SAYFASI,
+  mevcutOgrenci,
   mevcutPersonel,
   ogrenciGerekli,
   personelGerekli,
@@ -16,7 +17,6 @@ import {
   ogrenciGirisSchema,
   okulNoSchema,
   personelGirisSchema,
-  sifreBelirleSchema,
   sifreDegistirSchema,
   uuidSchema,
   yeniSifreSchema,
@@ -41,12 +41,18 @@ import {
 import { girisKaydet } from "./giris-gecmisi";
 
 export type OgrenciGirisDurumu = {
-  adim: "okul-no" | "sifre" | "sifre-belirle";
+  adim: "okul-no" | "sifre";
   okulNo: string;
   hata?: string;
 };
 
 const deger = (fd: FormData, k: string) => String(fd.get(k) ?? "");
+
+const OKUL_NO_HATASI: Record<"bulunamadi" | "tanimsiz" | "kapali", string> = {
+  bulunamadi: "Bu okul numarası kayıtlı değil. Öğretmenine başvur.",
+  tanimsiz: "Hesabının giriş bilgileri henüz tanımlanmamış. Öğretmenine veya okul idaresine başvur.",
+  kapali: "İlk giriş şu anda kapalı. Öğretmenine veya okul idaresine başvur.",
+};
 
 export async function ogrenciGirisAction(
   onceki: OgrenciGirisDurumu,
@@ -65,20 +71,8 @@ export async function ogrenciGirisAction(
         hata: ilkHata(no.error),
       };
     const adim = await auth.ogrenciGirisAdimi(no.data);
-    if (adim === "bulunamadi") {
-      return {
-        adim: "okul-no",
-        okulNo: no.data,
-        hata: "Bu okul numarası kayıtlı değil. Öğretmeninize başvurun.",
-      };
-    }
-    if (adim === "sifre-belirle" && !(await auth.ilkGirisAcikMi())) {
-      return {
-        adim: "okul-no",
-        okulNo: no.data,
-        hata: "Hesabın henüz etkinleştirilmemiş ve ilk giriş şu anda kapalı. Öğretmenine veya okul idaresine başvur.",
-      };
-    }
+    if (adim !== "sifre")
+      return { adim: "okul-no", okulNo: no.data, hata: OKUL_NO_HATASI[adim] };
     return { adim, okulNo: no.data };
   }
 
@@ -94,8 +88,8 @@ export async function ogrenciGirisAction(
       return { ...onceki, adim: "sifre", hata: kilitMesaji(kilit) };
     if (!(await girisDogrulamasiGectiMi(fd)))
       return { ...onceki, adim: "sifre", hata: DOGRULAMA_HATASI };
-    const oturum = await auth.ogrenciGiris(v.data.okulNo, v.data.sifre);
-    if (!oturum) {
+    const sonuc = await auth.ogrenciGiris(v.data.okulNo, v.data.sifre);
+    if (!sonuc) {
       const yeni = await basarisizGirisKaydet(hesap);
       return {
         ...onceki,
@@ -104,47 +98,10 @@ export async function ogrenciGirisAction(
       };
     }
     await basariliGirisKaydet(hesap);
-    await oturumAc(oturum);
-    await girisKaydet(oturum);
-    redirect("/ogrenci");
-  }
-
-  if (islem === "sifre-belirle") {
-    const v = sifreBelirleSchema.safeParse({
-      okulNo: onceki.okulNo,
-      kod: fd.get("kod"),
-      sifre: fd.get("sifre"),
-      sifreTekrar: fd.get("sifreTekrar"),
-    });
-    if (!v.success)
-      return { ...onceki, adim: "sifre-belirle", hata: ilkHata(v.error) };
-    // Kod 6 haneli olduğu için yanlış kod hatalı deneme sayılır; deneme sınırı tahmin edilmesini önler.
-    const hesap = `ogrenci:${v.data.okulNo}`;
-    const kilit = await girisKilidi(hesap);
-    if (kilit.kilitli)
-      return { ...onceki, adim: "sifre-belirle", hata: kilitMesaji(kilit) };
-    if (!(await girisDogrulamasiGectiMi(fd)))
-      return { ...onceki, adim: "sifre-belirle", hata: DOGRULAMA_HATASI };
-    const sonuc = await auth.ogrenciSifreBelirle(v.data.okulNo, v.data.sifre, v.data.kod);
-    if (sonuc.durum === "kod") {
-      const yeni = await basarisizGirisKaydet(hesap);
-      return {
-        ...onceki,
-        adim: "sifre-belirle",
-        hata: hataliDenemeMesaji("Kod hatalı veya süresi dolmuş. Öğretmeninden güncel kodu iste.", yeni),
-      };
-    }
-    if (sonuc.durum === "hata") {
-      return {
-        adim: "okul-no",
-        okulNo: onceki.okulNo,
-        hata: "Şifre belirlenemedi. Lütfen tekrar deneyin.",
-      };
-    }
-    await basariliGirisKaydet(hesap);
     await oturumAc(sonuc.oturum);
     await girisKaydet(sonuc.oturum);
-    redirect("/ogrenci");
+    // İlk şifreyle girdiyse önce kendi şifresini belirler.
+    redirect(sonuc.sifreDegismeli ? ILK_SIFRE_SAYFASI : "/ogrenci");
   }
 
   return { adim: "okul-no", okulNo: "" };
@@ -184,18 +141,22 @@ export async function personelGirisAction(
   redirect(p?.sifre_degismeli ? ILK_SIFRE_SAYFASI : rolAnasayfasi(oturum.rol));
 }
 
+/** İlk şifreyle giren öğrenci veya personel kendi şifresini belirler. */
 export async function ilkSifreBelirleAction(
   _: FormDurumu,
   fd: FormData,
 ): Promise<FormDurumu> {
-  const personel = await mevcutPersonel();
-  if (!personel) redirect("/cikis?hedef=personel");
+  const [ogrenci, personel] = await Promise.all([mevcutOgrenci(), mevcutPersonel()]);
   const v = yeniSifreSchema.safeParse({
     sifre: fd.get("sifre"),
     sifreTekrar: fd.get("sifreTekrar"),
   });
   if (!v.success) return { hata: ilkHata(v.error) };
-  const sonuc = await auth.personelIlkSifreBelirle(personel.id, v.data.sifre);
+  const sonuc = ogrenci
+    ? await auth.ogrenciIlkSifreBelirle(ogrenci.id, v.data.sifre)
+    : personel
+      ? await auth.personelIlkSifreBelirle(personel.id, v.data.sifre)
+      : redirect("/cikis");
   if (!sonuc.tamam) return { hata: sonuc.hata };
   await oturumAc(sonuc.oturum);
   redirect(rolAnasayfasi(sonuc.oturum.rol));
@@ -245,7 +206,7 @@ export async function sifreSifirlaAction(
   return {
     tamam: true,
     mesaj:
-      "Şifre sıfırlandı. Öğrenci bir sonraki girişte yeni şifre belirleyecek.",
+      "Şifre sıfırlandı. Öğrenci okul numarası ve TC kimlik numarasının son 4 hanesiyle (ör. 160.2820) girip yeni şifresini belirleyecek.",
   };
 }
 

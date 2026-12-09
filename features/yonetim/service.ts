@@ -1,10 +1,11 @@
 import "server-only";
 import type { OturumPersonel } from "@/lib/auth/guard";
-import { sifreHashle } from "@/lib/auth/hash";
+import { ilkSifreHashle, sifreHashle } from "@/lib/auth/hash";
 import { getDb } from "@/lib/db";
 import { islemKaydet, ogrenciEtiketi } from "@/lib/gecmis";
 import { getStorage } from "@/lib/storage";
 import type { Ders, Sinif } from "@/lib/db/types";
+import { hesapDurumu, type HesapDurumu } from "@/features/siniflar/service";
 
 // İdare yönetimi: sınıf, öğretmen ve ders ataması. Yetki (rol: idare) action katmanında doğrulanır.
 // Başarılı her değişiklik, yapan kişiyle birlikte işlem geçmişine yazılır.
@@ -166,7 +167,7 @@ export async function sinifSil(yapan: OturumPersonel, id: string): Promise<Islem
 
 export async function ogrenciEkle(
   yapan: OturumPersonel,
-  girdi: { okulNo: string; ad: string; soyad: string; sinifId: string },
+  girdi: { okulNo: string; ad: string; soyad: string; sinifId: string; tcSon4: string },
 ): Promise<IslemSonucu> {
   const db = getDb();
   const sinif = await db.sinif(girdi.sinifId);
@@ -176,6 +177,7 @@ export async function ogrenciEkle(
     ad: girdi.ad,
     soyad: girdi.soyad,
     sinif_id: girdi.sinifId,
+    ilk_sifre_hash: await ilkSifreHashle(girdi.okulNo, girdi.tcSon4),
   });
   if (!ogrenci) return { tamam: false, hata: `${girdi.okulNo} okul numarası zaten kayıtlı.` };
   await islemKaydet(yapan, "ogrenci", "Öğrenci ekledi", ogrenciEtiketi(ogrenci, sinif.ad));
@@ -185,15 +187,22 @@ export async function ogrenciEkle(
 export async function ogrenciGuncelle(
   yapan: OturumPersonel,
   id: string,
-  girdi: { ad: string; soyad: string; sinifId: string },
+  girdi: { ad: string; soyad: string; sinifId: string; tcSon4?: string },
 ): Promise<IslemSonucu> {
   const db = getDb();
   const [ogrenci, sinif] = await Promise.all([db.ogrenci(id), db.sinif(girdi.sinifId)]);
   if (!ogrenci) return { tamam: false, hata: "Öğrenci bulunamadı." };
   if (!sinif) return { tamam: false, hata: "Sınıf bulunamadı." };
-  await db.ogrenciGuncelle(id, { ad: girdi.ad, soyad: girdi.soyad, sinif_id: sinif.id });
+  // TC son 4 hane yalnızca girildiyse ilk şifre yenilenir; öğrencinin kendi şifresine dokunulmaz.
+  await db.ogrenciGuncelle(id, {
+    ad: girdi.ad,
+    soyad: girdi.soyad,
+    sinif_id: sinif.id,
+    ...(girdi.tcSon4 && { ilk_sifre_hash: await ilkSifreHashle(ogrenci.okul_no, girdi.tcSon4) }),
+  });
 
   const degisenler: string[] = [];
+  if (girdi.tcSon4) degisenler.push("İlk şifresi (TC son 4 hane) güncellendi");
   if (ogrenci.ad !== girdi.ad || ogrenci.soyad !== girdi.soyad) degisenler.push(`Eski adı: ${ogrenci.ad} ${ogrenci.soyad}`);
   const tasindi = ogrenci.sinif_id !== sinif.id;
   if (tasindi) {
@@ -232,7 +241,7 @@ export async function ogrenciSil(yapan: OturumPersonel, id: string): Promise<Isl
 
 export interface SinifDetayi {
   sinif: Sinif;
-  ogrenciler: { id: string; okul_no: string; ad: string; soyad: string; sifreBelirlendi: boolean }[];
+  ogrenciler: ({ id: string; okul_no: string; ad: string; soyad: string } & HesapDurumu)[];
   tumSiniflar: Sinif[];
   atamalar: AtamaSatiri[];
   odevSayisi: number;
@@ -254,7 +263,7 @@ export async function sinifDetayi(id: string): Promise<SinifDetayi | null> {
   const dersAdi = new Map(dersler.map((d) => [d.id, d.ad]));
   return {
     sinif,
-    ogrenciler: ogrenciler.map((o) => ({ id: o.id, okul_no: o.okul_no, ad: o.ad, soyad: o.soyad, sifreBelirlendi: o.sifre_hash !== null })),
+    ogrenciler: ogrenciler.map((o) => ({ id: o.id, okul_no: o.okul_no, ad: o.ad, soyad: o.soyad, ...hesapDurumu(o) })),
     tumSiniflar: tumSiniflar.sort((a, b) => a.ad.localeCompare(b.ad, "tr", { numeric: true })),
     atamalar: atamalar.map((a) => ({
       id: a.id,

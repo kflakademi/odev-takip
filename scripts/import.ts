@@ -1,11 +1,14 @@
 // Kullanım:
-//   npm run import:ogrenciler -- ogrenciler.csv (sütunlar: okul_no,ad,soyad,sinif)
+//   npm run import:ogrenciler -- ogrenciler.csv (sütunlar: okul_no,ad,soyad,sinif ve isteğe bağlı tc_son4)
 //   npm run import:atamalar  -- atamalar.csv (sütunlar: kullanici_adi,ders,sinif)
-// Tekrar çalıştırılması güvenlidir: mevcut kayıtlar güncellenir, öğrenci şifrelerine dokunulmaz.
+// Tekrar çalıştırılması güvenlidir: mevcut kayıtlar güncellenir, öğrencinin kendi şifresine dokunulmaz.
+// tc_son4 doluysa öğrencinin ilk şifresi "okulno.tcson4" olarak yazılır (yalnızca hash'i); boşsa mevcut ilk şifre korunur.
 
+import { ilkSifreHashle } from "../lib/auth/hash";
 import { adlaGetirVeyaOlustur, csvOku, supabase, sutunlariDenetle } from "./ortak";
 
 const OKUL_NO = /^[0-9A-Za-z-]{1,20}$/;
+const TC_SON4 = /^[0-9]{4}$/;
 const PARTI = 500;
 
 async function ogrencileriAktar(dosya: string) {
@@ -20,7 +23,9 @@ async function ogrencileriAktar(dosya: string) {
         ? "ad/soyad boş"
         : !s.sinif
           ? "sınıf boş"
-          : null;
+          : s.tc_son4 && !TC_SON4.test(s.tc_son4)
+            ? "tc_son4 4 haneli rakam olmalı"
+            : null;
     if (sorun) hatalar.push(`Satır ${i + 2}: ${sorun}`);
     return !sorun;
   });
@@ -42,20 +47,29 @@ async function ogrencileriAktar(dosya: string) {
     for (const r of data ?? []) mevcut.add(r.okul_no);
   }
 
-  for (let i = 0; i < gecerli.length; i += PARTI) {
-    const kayitlar = gecerli.slice(i, i + PARTI).map((s) => ({
+  // Toplu upsert'te bir satırda olmayan sütun boş yazılır; bu yüzden ilk şifresi olan ve olmayan satırlar ayrı
+  // gönderilir. sifre_hash hiç gönderilmediği için güncellemede korunur.
+  const kayitlar = await Promise.all(
+    gecerli.map(async (s) => ({
       okul_no: s.okul_no,
       ad: s.ad,
       soyad: s.soyad,
       sinif_id: siniflar.get(s.sinif),
-    }));
-    // sifre_hash gönderilmediği için güncellemede korunur.
-    const { error } = await db.from("ogrenciler").upsert(kayitlar, { onConflict: "okul_no" });
-    if (error) throw new Error(error.message);
+      ...(s.tc_son4 && { ilk_sifre_hash: await ilkSifreHashle(s.okul_no, s.tc_son4) }),
+    })),
+  );
+  for (const grup of [kayitlar.filter((k) => "ilk_sifre_hash" in k), kayitlar.filter((k) => !("ilk_sifre_hash" in k))]) {
+    for (let i = 0; i < grup.length; i += PARTI) {
+      const { error } = await db.from("ogrenciler").upsert(grup.slice(i, i + PARTI), { onConflict: "okul_no" });
+      if (error) throw new Error(error.message);
+    }
   }
 
   const guncellenen = gecerli.filter((s) => mevcut.has(s.okul_no)).length;
-  console.log(`Eklenen: ${gecerli.length - guncellenen}, güncellenen: ${guncellenen}, hatalı: ${hatalar.length}`);
+  const ilkSifreli = gecerli.filter((s) => s.tc_son4).length;
+  console.log(
+    `Eklenen: ${gecerli.length - guncellenen}, güncellenen: ${guncellenen}, ilk şifresi yazılan: ${ilkSifreli}, hatalı: ${hatalar.length}`,
+  );
   for (const h of hatalar) console.log(`  ${h}`);
 }
 

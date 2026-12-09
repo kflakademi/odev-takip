@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { OgrenciSatiri } from "../service";
+import { HesapRozeti } from "./hesap-rozeti";
 
 /**
  * Öğrenci listesi. Satır işlemi (ör. şifre sıfırlama) sayfa tarafından verilir;
@@ -48,11 +48,7 @@ export function OgrenciTablosu({
             </TableCell>
             {sinifGoster && <TableCell>{o.sinifAdi}</TableCell>}
             <TableCell>
-              {o.sifreBelirlendi ? (
-                <Badge variant="secondary">Aktif</Badge>
-              ) : (
-                <Badge variant="outline">Şifre belirlenmedi</Badge>
-              )}
+              <HesapRozeti durum={o} />
             </TableCell>
             {islem && <TableCell className="text-right">{o.sifreBelirlendi && islem(o)}</TableCell>}
           </TableRow>

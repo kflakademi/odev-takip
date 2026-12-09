@@ -20,7 +20,7 @@ const abonelikSchema = z.object({
 /** Oturumdaki kullanıcı (öğrenci veya personel). Bildirim her rol için aynı şekilde kaydedilir. */
 async function oturumdaki(): Promise<{ id: string; rol: Rol } | null> {
   const ogrenci = await mevcutOgrenci();
-  if (ogrenci) return { id: ogrenci.id, rol: "ogrenci" };
+  if (ogrenci) return ogrenci.sifre_degismeli ? null : { id: ogrenci.id, rol: "ogrenci" };
   const personel = await mevcutPersonel();
   return personel ? { id: personel.id, rol: personel.rol } : null;
 }

@@ -1,6 +1,5 @@
 import "server-only";
-import { kodGecerliMi } from "@/features/sinif-kodlari/service";
-import type { OturumPersonel } from "@/lib/auth/guard";
+import { ogrenciGirisHashi, type OturumPersonel } from "@/lib/auth/guard";
 import { oturumIzi, sifreDogrula, sifreHashle } from "@/lib/auth/hash";
 import { sistemAyarlari } from "@/lib/ayarlar";
 import { getDb } from "@/lib/db";
@@ -8,9 +7,10 @@ import { islemKaydet, ogrenciEtiketi } from "@/lib/gecmis";
 import { hesapKilidiniKaldir } from "./sinirlama";
 import type { Oturum } from "@/lib/auth/token";
 
-export type OgrenciGirisAdimi = "bulunamadi" | "sifre-belirle" | "sifre";
+/** "tanimsiz": öğrencinin ilk şifresi (TC son 4 hane) henüz girilmedi; "kapali": ilk giriş sistemden kapatıldı. */
+export type OgrenciGirisAdimi = "bulunamadi" | "tanimsiz" | "kapali" | "sifre";
 
-/** Sistem panelinden kapatılabilir: kapalıyken şifresi olmayan öğrenci kendi şifresini belirleyemez. */
+/** Sistem panelinden kapatılabilir: kapalıyken kendi şifresi olmayan öğrenci ilk şifresiyle giremez. */
 export async function ilkGirisAcikMi(): Promise<boolean> {
   return (await sistemAyarlari()).ilkGirisAcik;
 }
@@ -18,33 +18,46 @@ export async function ilkGirisAcikMi(): Promise<boolean> {
 export async function ogrenciGirisAdimi(okulNo: string): Promise<OgrenciGirisAdimi> {
   const o = await getDb().ogrenciByOkulNo(okulNo);
   if (!o) return "bulunamadi";
-  return o.sifre_hash ? "sifre" : "sifre-belirle";
+  if (o.sifre_hash) return "sifre";
+  if (!o.ilk_sifre_hash) return "tanimsiz";
+  return (await ilkGirisAcikMi()) ? "sifre" : "kapali";
 }
 
-export async function ogrenciGiris(okulNo: string, sifre: string): Promise<Oturum | null> {
-  const o = await getDb().ogrenciByOkulNo(okulNo);
-  const ok = await sifreDogrula(sifre, o?.sifre_hash ?? null);
-  if (!o?.sifre_hash || !ok) return null;
-  return { sub: o.id, rol: "ogrenci", sv: oturumIzi(o.sifre_hash, o.oturum_surumu) };
-}
-
-export type SifreBelirlemeSonucu = { durum: "tamam"; oturum: Oturum } | { durum: "kod" } | { durum: "hata" };
+export type OgrenciGirisSonucu = { oturum: Oturum; sifreDegismeli: boolean } | null;
 
 /**
- * İlk giriş: şifre yalnızca daha önce belirlenmemişse, sistemde ilk giriş açıksa ve öğrenci sınıfının geçerli
- * etkinleştirme kodunu girdiyse yazılır. Kod yanlışsa "kod" döner (çağıran hatalı deneme sayar).
+ * Kendi şifresi olan öğrenci onunla, olmayan (ilk giriş veya sıfırlanmış) öğrenci "okulno.tcson4" ilk şifresiyle
+ * girer. İlk şifreyle giren öğrenci sifreDegismeli ile döner ve panellere geçmeden kendi şifresini belirler.
  */
-export async function ogrenciSifreBelirle(okulNo: string, sifre: string, kod: string): Promise<SifreBelirlemeSonucu> {
-  if (!(await ilkGirisAcikMi())) return { durum: "hata" };
+export async function ogrenciGiris(okulNo: string, sifre: string): Promise<OgrenciGirisSonucu> {
+  const o = await getDb().ogrenciByOkulNo(okulNo);
+  const hash = o ? ogrenciGirisHashi(o) : null;
+  const ok = await sifreDogrula(sifre, hash);
+  if (!o || !hash || !ok) return null;
+  const sifreDegismeli = o.sifre_hash === null;
+  if (sifreDegismeli && !(await ilkGirisAcikMi())) return null;
+  return { oturum: { sub: o.id, rol: "ogrenci", sv: oturumIzi(hash, o.oturum_surumu) }, sifreDegismeli };
+}
+
+export type IlkSifreSonucu = { tamam: true; oturum: Oturum } | { tamam: false; hata: string };
+
+/**
+ * İlk şifreyle giren öğrenci kendi şifresini belirler. Yeni şifre ilk şifreyle aynı olamaz. Yazım yalnızca şifre
+ * hâlâ boşsa yapılır (aynı anda iki cihazdan belirlemeye karşı); oturum yeni şifreyle yeniden açılır.
+ */
+export async function ogrenciIlkSifreBelirle(ogrenciId: string, yeni: string): Promise<IlkSifreSonucu> {
   const db = getDb();
-  const o = await db.ogrenciByOkulNo(okulNo);
-  if (!o || o.sifre_hash) return { durum: "hata" };
-  if (!(await kodGecerliMi(o.sinif_id, kod))) return { durum: "kod" };
-  const hash = await sifreHashle(sifre);
-  if (!(await db.ogrenciSifreBelirle(o.id, hash))) return { durum: "hata" };
+  const o = await db.ogrenci(ogrenciId);
+  if (!o || o.sifre_hash) return { tamam: false, hata: "Şifren zaten belirlenmiş." };
+  if (!(await ilkGirisAcikMi()))
+    return { tamam: false, hata: "İlk giriş şu anda kapalı. Öğretmenine veya okul idaresine başvur." };
+  if (await sifreDogrula(yeni, o.ilk_sifre_hash))
+    return { tamam: false, hata: "Yeni şifren ilk şifrenden (okul no ve TC son 4 hane) farklı olmalı." };
+  const hash = await sifreHashle(yeni);
+  if (!(await db.ogrenciSifreBelirle(o.id, hash))) return { tamam: false, hata: "Şifren zaten belirlenmiş." };
   const sinif = await db.sinif(o.sinif_id);
-  await islemKaydet(o, "sifre", "İlk girişte sınıf koduyla şifresini belirledi", ogrenciEtiketi(o, sinif?.ad));
-  return { durum: "tamam", oturum: { sub: o.id, rol: "ogrenci", sv: oturumIzi(hash, o.oturum_surumu) } };
+  await islemKaydet(o, "sifre", "İlk girişte kendi şifresini belirledi", ogrenciEtiketi(o, sinif?.ad));
+  return { tamam: true, oturum: { sub: o.id, rol: "ogrenci", sv: oturumIzi(hash, o.oturum_surumu) } };
 }
 
 export async function personelBilgisi(id: string) {
@@ -59,7 +72,8 @@ export async function personelGiris(kullaniciAdi: string, sifre: string): Promis
 }
 
 /**
- * Öğrenci şifresini sıfırlar; öğrenci bir sonraki girişte yeni şifre belirler ve açık oturumları kapanır.
+ * Öğrenci şifresini sıfırlar: öğrenci yine "okulno.tcson4" ilk şifresiyle girip kendi şifresini belirler. Oturum
+ * sürümü de artar; böylece daha önce ilk şifreyle açılmış eski oturumlar sıfırlamadan sonra yeniden geçerli olmaz.
  * İdare herkesi, öğretmen yalnızca ders verdiği sınıflardaki öğrencileri sıfırlayabilir.
  */
 export async function ogrenciSifreSifirla(personel: OturumPersonel, ogrenciId: string): Promise<boolean> {
@@ -71,6 +85,7 @@ export async function ogrenciSifreSifirla(personel: OturumPersonel, ogrenciId: s
     if (!atamalar.some((a) => a.sinif_id === ogrenci.sinif_id)) return false;
   }
   await db.ogrenciSifreSifirla(ogrenci.id);
+  await db.oturumSurumuArtir("ogrenciler", ogrenci.id);
   await hesapKilidiniKaldir(`ogrenci:${ogrenci.okul_no}`);
   const sinif = await db.sinif(ogrenci.sinif_id);
   await islemKaydet(personel, "sifre", "Öğrenci şifresini sıfırladı", ogrenciEtiketi(ogrenci, sinif?.ad));
@@ -116,8 +131,6 @@ export async function digerOturumlariKapat(rol: "ogrenci" | "personel", id: stri
   await islemKaydet(p, "sifre", "Diğer cihazlardaki oturumlarını kapattı", `${p.ad_soyad} (${p.kullanici_adi})`);
   return { sub: p.id, rol: p.rol, sv: oturumIzi(p.sifre_hash, surum) };
 }
-
-export type IlkSifreSonucu = { tamam: true; oturum: Oturum } | { tamam: false; hata: string };
 
 /**
  * İlk şifre: idare/sistemin verdiği geçici şifreyle giren personel kendi şifresini belirler. Yeni şifre verilenle

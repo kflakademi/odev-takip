@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Öğrenci girişi" };
 
 export default function OgrenciGirisSayfasi() {
   return (
-    <GirisKarti baslik="Öğrenci girişi" aciklama="Okul numaranı gir. İlk girişte kendi şifreni belirleyeceksin.">
+    <GirisKarti baslik="Öğrenci girişi" aciklama="Okul numaranı ve şifreni gir.">
       <Suspense fallback={<GirisFormuIskeleti alan={1} />}>
         <OgrenciGirisAlani />
       </Suspense>

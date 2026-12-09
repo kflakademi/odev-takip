@@ -14,7 +14,7 @@ async function erisebilir(odev: Odev): Promise<boolean> {
     return personel.rol === "ogretmen" && (await ogretmenOdeveErisir(personel.id, odev));
   }
   const ogrenci = await mevcutOgrenci();
-  return !!ogrenci && (await ogrenciOdeveErisir(ogrenci, odev));
+  return !!ogrenci && !ogrenci.sifre_degismeli && (await ogrenciOdeveErisir(ogrenci, odev));
 }
 
 /** Ödev ekine kısa süreli imzalı depo adresiyle yönlendirir; sayfa açık kalsa da her tıklamada adres tazelenir. */

@@ -13,7 +13,6 @@ import type {
   Ogrenci,
   Ogretmen,
   Sinif,
-  SinifKodu,
   Teslim,
 } from "./types";
 
@@ -232,38 +231,6 @@ export const supabaseDb: Db = {
           .order("okul_no"),
       )
     ).sort(okulNoSirasi),
-  sinifKoduOlustur: async (k) => {
-    const simdi = new Date().toISOString();
-    kontrol(await db().from("sinif_kodlari").update({ bitis: simdi }).eq("sinif_id", k.sinif_id).gt("bitis", simdi));
-    const kayit = tek<SinifKodu>(await db().from("sinif_kodlari").insert(k).select("*").single());
-    if (!kayit) throw new Error("Sınıf kodu kaydedilemedi.");
-    return kayit;
-  },
-  gecerliSinifKodlari: async (sinifIdleri) => {
-    if (sinifIdleri.length === 0) return [];
-    const { data, error } = await db()
-      .from("sinif_kodlari")
-      .select("*")
-      .in("sinif_id", sinifIdleri)
-      .gt("bitis", new Date().toISOString())
-      .order("created_at", { ascending: false });
-    if (error) throw new Error(error.message);
-    return (data ?? []) as SinifKodu[];
-  },
-  sinifKoduSonlandir: async (id, sinifId) => {
-    const simdi = new Date().toISOString();
-    const { data, error } = await db()
-      .from("sinif_kodlari")
-      .update({ bitis: simdi })
-      .eq("id", id)
-      .eq("sinif_id", sinifId)
-      .gt("bitis", simdi)
-      .select("id");
-    if (error) throw new Error(error.message);
-    return (data ?? []).length === 1;
-  },
-  eskiSinifKodlariniSil: async (once) =>
-    kontrol(await db().from("sinif_kodlari").delete().lt("bitis", once.toISOString())),
   ogrenciSifreBelirle: async (id, hash) => {
     const { data, error } = await db()
       .from("ogrenciler")

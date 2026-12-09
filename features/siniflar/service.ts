@@ -4,13 +4,22 @@ import { getDb } from "@/lib/db";
 import type { Ogrenci, Sinif } from "@/lib/db/types";
 import { ogrenciOdevSatirlariHesapla, type OgrenciOdevSatiri } from "@/lib/odev-durumu";
 
-export interface OgrenciSatiri extends Pick<Ogrenci, "id" | "okul_no" | "ad" | "soyad"> {
-  sinifAdi: string;
+/** sifreBelirlendi: kendi şifresi var. ilkSifreVar: TC son 4 hanesi girilmiş, ilk şifreyle girebilir. */
+export interface HesapDurumu {
   sifreBelirlendi: boolean;
+  ilkSifreVar: boolean;
+}
+
+export function hesapDurumu(o: Pick<Ogrenci, "sifre_hash" | "ilk_sifre_hash">): HesapDurumu {
+  return { sifreBelirlendi: o.sifre_hash !== null, ilkSifreVar: o.ilk_sifre_hash !== null };
+}
+
+export interface OgrenciSatiri extends Pick<Ogrenci, "id" | "okul_no" | "ad" | "soyad">, HesapDurumu {
+  sinifAdi: string;
 }
 
 function satir(o: Ogrenci, sinifAdi: string): OgrenciSatiri {
-  return { id: o.id, okul_no: o.okul_no, ad: o.ad, soyad: o.soyad, sinifAdi, sifreBelirlendi: o.sifre_hash !== null };
+  return { id: o.id, okul_no: o.okul_no, ad: o.ad, soyad: o.soyad, sinifAdi, ...hesapDurumu(o) };
 }
 
 /** Öğretmen yalnızca ders verdiği sınıfı görebilir. */
