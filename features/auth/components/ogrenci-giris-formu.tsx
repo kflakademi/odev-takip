@@ -65,13 +65,7 @@ export function OgrenciGirisFormu({ turnstile }: { turnstile: { acik: boolean; s
 
         {durum.adim === "sifre" && (
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5">
-              <Label htmlFor="sifre">Şifre</Label>
-              <YardimIpucu etiket="Şifre">
-                İlk girişte şifren: okul numaran, bir nokta ve TC kimlik numaranın son 4 hanesi. Örneğin okul no 999, TC
-                son 4 hane 1111 ise şifre <span className="font-mono">999.1111</span>. Kendi şifreni belirlediysen onu yaz.
-              </YardimIpucu>
-            </div>
+            <Label htmlFor="sifre">Şifre</Label>
             <SifreGirdisi
               id="sifre"
               name="sifre"
@@ -93,7 +87,29 @@ export function OgrenciGirisFormu({ turnstile }: { turnstile: { acik: boolean; s
           {durum.adim === "okul-no" ? "Devam et" : "Giriş yap"}
         </Button>
       </form>
+
+      {/* İlk şifre bilgisi yalnızca şifre adımında, formun altında gösterilir. */}
+      {durum.adim === "sifre" && <SifreIpucu />}
     </div>
   );
 }
 
+/** Şifre adımında: ilk şifrenin nasıl oluştuğunu örnekle anlatır. */
+function SifreIpucu() {
+  return (
+    <section aria-labelledby="sifre-ipucu-baslik" className="space-y-2 rounded-lg border bg-muted/40 p-4 text-sm">
+      <h2 id="sifre-ipucu-baslik" className="font-medium">
+        Şifre ipucu
+      </h2>
+      <p className="text-muted-foreground">
+        İlk girişte şifren okul numaran, bir nokta ve TC kimlik numaranın son 4 hanesinden oluşur.
+      </p>
+      <p className="rounded-md bg-background px-3 py-2">
+        Okul no <span className="font-medium tabular-nums">999</span>, TC son 4 hane{" "}
+        <span className="font-medium tabular-nums">1111</span> ise şifre:{" "}
+        <span className="font-mono font-medium">999.1111</span>
+      </p>
+      <p className="text-muted-foreground">Kendi şifreni belirlediysen onu yaz. Unuttuysan öğretmenin sıfırlayabilir.</p>
+    </section>
+  );
+}
