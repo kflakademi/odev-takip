@@ -1,10 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { SifreGirdisi } from "@/components/shared/sifre-girdisi";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -115,10 +115,9 @@ export function GecmisTemizleFormu({
         </div>
         <div className="space-y-2">
           <Label htmlFor="gecmis-sifre">Mevcut şifreniz (onay)</Label>
-          <Input
+          <SifreGirdisi
             id="gecmis-sifre"
             name="mevcutSifre"
-            type="password"
             autoComplete="current-password"
             value={sifre}
             onChange={(e) => setSifre(e.target.value)}

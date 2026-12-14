@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { SifreGirdisi } from "@/components/shared/sifre-girdisi";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormMesaji } from "@/components/shared/form-mesaji";
 import { SifreAlanlari } from "@/components/shared/sifre-alanlari";
@@ -26,10 +26,9 @@ export function SifreDegistirFormu({ eylem }: { eylem: (onceki: FormDurumu, fd: 
     <form action={gonder} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="mevcutSifre">Mevcut şifre</Label>
-        <Input
+        <SifreGirdisi
           id="mevcutSifre"
           name="mevcutSifre"
-          type="password"
           autoComplete="current-password"
           className="h-11 text-base"
           required

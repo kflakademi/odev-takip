@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { SifreGirdisi } from "@/components/shared/sifre-girdisi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,10 +31,9 @@ export function PersonelGirisFormu({ turnstile }: { turnstile: { acik: boolean; 
       </div>
       <div className="space-y-2">
         <Label htmlFor="sifre">Şifre</Label>
-        <Input
+        <SifreGirdisi
           id="sifre"
           name="sifre"
-          type="password"
           autoComplete="current-password"
           className="h-11 text-base"
           required

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { SifreGirdisi } from "@/components/shared/sifre-girdisi";
 import { LoaderCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -180,10 +181,9 @@ export function TurnstileAyari({
           </div>
           <div className="space-y-2">
             <Label htmlFor="turnstile-gizli">Gizli anahtar</Label>
-            <Input
+            <SifreGirdisi
               id="turnstile-gizli"
               name="secretKey"
-              type="password"
               autoComplete="new-password"
               placeholder={gizliSon4 ? `Kayıtlı: ....${gizliSon4}` : "Gizli anahtar"}
               className="h-11 font-mono text-base sm:text-sm"

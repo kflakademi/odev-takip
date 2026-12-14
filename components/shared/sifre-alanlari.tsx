@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
+import { SifreGirdisi } from "@/components/shared/sifre-girdisi";
 import { Check, Circle } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SIFRE_KURALLARI } from "@/lib/validations";
 
@@ -41,10 +41,9 @@ export function SifreAlanlari({
     <div className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor={`${id}-sifre`}>{etiket}</Label>
-        <Input
+        <SifreGirdisi
           id={`${id}-sifre`}
           name={ad}
-          type="password"
           autoComplete="new-password"
           value={sifre}
           onChange={(e) => guncelle(e.target.value, tekrar)}
@@ -61,10 +60,9 @@ export function SifreAlanlari({
       </ul>
       <div className="space-y-2">
         <Label htmlFor={`${id}-tekrar`}>{etiket} (tekrar)</Label>
-        <Input
+        <SifreGirdisi
           id={`${id}-tekrar`}
           name={tekrarAd}
-          type="password"
           autoComplete="new-password"
           value={tekrar}
           onChange={(e) => guncelle(sifre, e.target.value)}

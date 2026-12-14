@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { SifreGirdisi } from "@/components/shared/sifre-girdisi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,10 +66,9 @@ export function OgrenciGirisFormu({ turnstile }: { turnstile: { acik: boolean; s
         {durum.adim === "sifre" && (
           <div className="space-y-2">
             <Label htmlFor="sifre">Şifre</Label>
-            <Input
+            <SifreGirdisi
               id="sifre"
               name="sifre"
-              type="password"
               autoComplete="current-password"
               className="h-11 text-base"
               autoFocus

@@ -5,7 +5,6 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CanliYenileme } from "./canli-yenileme";
 import { MobilMenu, type MenuBaglantisi, type MenuEylemi } from "./mobil-menu";
-import { TemaSecici } from "./tema-secici";
 
 /**
  * Rol panellerinin ortak çerçevesi. Oturum okumaz; böylece statik kabuğa dahil edilebilir.
@@ -92,7 +91,6 @@ export function PanelCercevesi({
             ) : (
               cikis
             )}
-            <TemaSecici />
           </div>
         </div>
       </header>

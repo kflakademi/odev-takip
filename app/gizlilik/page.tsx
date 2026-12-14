@@ -42,7 +42,7 @@ const VERILER: { kategori: string; veriler: string; kimden: string }[] = [
   {
     kategori: "Cihaz bilgisi",
     veriler:
-      "Oturum çerezi, hatalı deneme sınırı için rastgele cihaz kimliği çerezi, bildirime izin verildiyse bildirim aboneliği, tema tercihi",
+      "Oturum çerezi, hatalı deneme sınırı için rastgele cihaz kimliği çerezi, bildirime izin verildiyse bildirim aboneliği",
     kimden: "Kullanıcının tarayıcısı",
   },
 ];

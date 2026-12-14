@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { SifreGirdisi } from "@/components/shared/sifre-girdisi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,11 +61,10 @@ export function HesapBilgiFormu({
       </div>
       <div className="space-y-2">
         <Label htmlFor="bilgi-sifre">Mevcut şifre</Label>
-        <Input
+        <SifreGirdisi
           key={surum}
           id="bilgi-sifre"
           name="mevcutSifre"
-          type="password"
           autoComplete="current-password"
           className="h-11 text-base"
           required

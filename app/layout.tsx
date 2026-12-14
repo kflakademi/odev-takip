@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Link from "next/link";
-import { TemaSecici } from "@/components/shared/tema-secici";
-import { TEMA_BETIGI } from "@/lib/tema";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"] });
@@ -19,14 +17,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // Tema sınıfı sayfa çizilmeden önce betikle eklenir; sunucu çıktısından farkı beklenen bir farktır.
-    <html lang="tr" className="h-full antialiased" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: TEMA_BETIGI }} />
-      </head>
+    // Site yalnızca açık temada çalışır.
+    <html lang="tr" className="h-full antialiased" style={{ colorScheme: "light" }}>
       <body className={`${inter.className} flex min-h-full flex-col`}>
         {children}
-        {/* Alt bilgi: içerik genişliğinde ince bir çizginin altında tek satır; solda telif ve gizlilik, sağda tema. */}
+        {/* Alt bilgi: içerik genişliğinde ince bir çizginin altında tek satır; telif ve gizlilik. */}
         <footer className="mt-auto">
           <div className="mx-auto max-w-5xl px-4 pb-6">
             <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-5 text-xs leading-5 text-muted-foreground">
@@ -37,7 +32,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   KVKK ve gizlilik
                 </Link>
               </div>
-              <TemaSecici />
             </div>
           </div>
         </footer>
