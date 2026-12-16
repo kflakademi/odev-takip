@@ -41,4 +41,11 @@ export function vapid(): { publicKey: string; privateKey: string; subject: strin
   return { publicKey, privateKey, subject };
 }
 
+/** Resend ile e-posta gönderimi. Anahtar tanımlı değilse null döner (geliştirmede e-posta konsola yazılır). */
+export function epostaAyari(): { apiKey: string; gonderen: string } | null {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return null;
+  return { apiKey, gonderen: process.env.EPOSTA_GONDEREN || "KFL Ödev Takip <info@kflakademi.com>" };
+}
+
 export const isProduction = isProd;

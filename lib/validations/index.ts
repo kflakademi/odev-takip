@@ -176,6 +176,17 @@ export const yeniSifreSchema = z
   .object({ sifre: sifreSchema, sifreTekrar: z.string() })
   .refine((v) => v.sifre === v.sifreTekrar, { message: "Şifreler eşleşmiyor.", path: ["sifreTekrar"] });
 
+export const epostaSchema = z.preprocess(
+  (s) => (typeof s === "string" ? s.trim().toLowerCase() : s),
+  z.email("Geçerli bir e-posta adresi gir.").max(254, "E-posta adresi çok uzun."),
+);
+
+/** E-postayla gönderilen 6 haneli kod; aradaki boşluklar yok sayılır. */
+export const epostaKoduSchema = z.preprocess(
+  (s) => (typeof s === "string" ? s.replace(/\s/g, "") : s),
+  z.string().regex(/^[0-9]{6}$/, "E-postadaki 6 haneli kodu gir."),
+);
+
 /** Form gönderimlerinde ortak dönüş tipi. */
 export type FormDurumu = { hata?: string; tamam?: boolean; mesaj?: string } | undefined;
 

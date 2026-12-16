@@ -8,6 +8,7 @@ import type {
   IslemKaydi,
   OdevUzatmasi,
   DersAtamasi,
+  EpostaKodu,
   Odev,
   OdevTeslimOzeti,
   Ogrenci,
@@ -263,6 +264,37 @@ export const supabaseDb: Db = {
     kontrol(await db().from("ogrenciler").update(alanlar).eq("id", id)),
   ogrenciSil: async (id) =>
     kontrol(await db().from("ogrenciler").delete().eq("id", id)),
+
+  ogrenciEpostasi: async (ogrenciId) =>
+    tek<{ eposta: string }>(
+      await db().from("ogrenci_epostalari").select("eposta").eq("ogrenci_id", ogrenciId).maybeSingle(),
+    )?.eposta ?? null,
+  ogrenciEpostasiKaydet: async (ogrenciId, eposta) =>
+    kontrol(
+      await db()
+        .from("ogrenci_epostalari")
+        .upsert({ ogrenci_id: ogrenciId, eposta, dogrulandi_at: new Date().toISOString() }),
+    ),
+  ogrenciEpostasiSil: async (ogrenciId) =>
+    kontrol(await db().from("ogrenci_epostalari").delete().eq("ogrenci_id", ogrenciId)),
+  epostaKodu: async (ogrenciId, amac) =>
+    tek<EpostaKodu>(
+      await db().from("eposta_kodlari").select("*").eq("ogrenci_id", ogrenciId).eq("amac", amac).maybeSingle(),
+    ),
+  epostaKoduKaydet: async (kod) => kontrol(await db().from("eposta_kodlari").upsert(kod)),
+  epostaKoduDenemeHarca: async (ogrenciId, amac, mevcut) => {
+    const { data, error } = await db()
+      .from("eposta_kodlari")
+      .update({ deneme: mevcut + 1 })
+      .eq("ogrenci_id", ogrenciId)
+      .eq("amac", amac)
+      .eq("deneme", mevcut)
+      .select("ogrenci_id");
+    if (error) throw new Error(error.message);
+    return (data ?? []).length > 0;
+  },
+  epostaKoduSil: async (ogrenciId, amac) =>
+    kontrol(await db().from("eposta_kodlari").delete().eq("ogrenci_id", ogrenciId).eq("amac", amac)),
 
   atamalar: () =>
     hepsi<DersAtamasi>(() => db().from("ders_atamalari").select("*")),

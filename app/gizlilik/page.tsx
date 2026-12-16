@@ -28,6 +28,12 @@ const VERILER: { kategori: string; veriler: string; kimden: string }[] = [
     kimden: "Kullanıcı",
   },
   {
+    kategori: "E-posta adresi (isteğe bağlı)",
+    veriler:
+      "Öğrencinin ayarlardan kendisinin eklediği e-posta adresi ve gönderilen kodun geri çevrilemez özeti; yalnızca şifre sıfırlama için kullanılır",
+    kimden: "Öğrenci",
+  },
+  {
     kategori: "Ödev ve teslim bilgisi",
     veriler:
       "Öğretmenin verdiği ödevler ve ekli dosyalar; öğrencinin gönderdiği ödev fotoğrafları, gönderim zamanı, öğretmen kararı ve notu, süre uzatmaları",
@@ -63,6 +69,8 @@ const SURELER: { veri: string; sure: ReactNode }[] = [
   { veri: "Giriş geçmişi (IP, cihaz türü)", sure: "90 gün" },
   { veri: "İşlem geçmişi", sure: "1 yıl" },
   { veri: "Hatalı giriş denemeleri", sure: "1 gün" },
+  { veri: "E-posta adresi", sure: "Öğrenci ayarlardan kaldırana veya hesap silinene kadar" },
+  { veri: "E-posta kodları", sure: "15 dakika geçerli, kullanılınca silinir" },
   { veri: "Oturum çerezi", sure: "8 saat veya çıkış yapılana kadar" },
   { veri: "Cihaz kimliği çerezi", sure: "1 yıl" },
   { veri: "Hesap, ödev ve teslim kayıtları", sure: "Hesap veya ödev okul tarafından silinene kadar" },
@@ -150,6 +158,7 @@ export default function GizlilikSayfasi() {
           <li>Ödevlerin öğrencilere iletilmesi, teslim alınması, değerlendirilmesi ve takip edilmesi</li>
           <li>Hesapların güvenliği: giriş doğrulama, hatalı deneme sınırı, şüpheli girişlerin fark edilmesi</li>
           <li>Yapılan işlemlerin kimin tarafından yapıldığının izlenebilmesi (hesap verebilirlik)</li>
+          <li>E-posta adresi eklendiyse, şifresini unutan öğrencinin şifresini kendisinin yenileyebilmesi</li>
           <li>İzin verilmesi hâlinde yeni ödev, son gün ve değerlendirme bildirimlerinin gönderilmesi</li>
         </ul>
         <p>
@@ -180,6 +189,7 @@ export default function GizlilikSayfasi() {
           Ödev fotoğrafları herkese açık bir adresle paylaşılmaz; her açılışta yetki denetlenir ve kısa süreli adres
           üretilir.
         </p>
+        <p>Öğrencinin e-posta adresini yalnızca öğrencinin kendisi görür; öğretmen ve okul idaresi ekranlarında gösterilmez.</p>
       </Bolum>
 
       <Bolum baslik="Saklama süreleri">
@@ -204,6 +214,9 @@ export default function GizlilikSayfasi() {
           </li>
           <li>
             <strong>Vercel:</strong> sitenin barındırılması
+          </li>
+          <li>
+            <strong>Resend:</strong> e-posta adresi eklenmişse doğrulama ve şifre sıfırlama kodlarının gönderilmesi
           </li>
           <li>
             <strong>Cloudflare Turnstile:</strong> giriş ekranında otomatik (bot) girişlerin engellenmesi

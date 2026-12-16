@@ -9,13 +9,15 @@ import { OturumGuvenligi } from "@/features/auth/components/oturum-guvenligi";
 import { BildirimAyari } from "@/features/bildirimler/components/bildirim-ayari";
 import { SifreDegistirFormu } from "@/features/auth/components/sifre-degistir-formu";
 import { ogrenciProfili } from "@/features/auth/service";
+import { ogrenciEpostasi } from "@/features/auth/eposta";
+import { EpostaAyari } from "@/features/auth/components/eposta-ayari";
 import { ogrenciGerekli } from "@/lib/auth/guard";
 
 export const metadata: Metadata = { title: "Ayarlar" };
 
 export default async function OgrenciAyarlarSayfasi() {
   const ogrenci = await ogrenciGerekli();
-  const profil = await ogrenciProfili(ogrenci);
+  const [profil, eposta] = await Promise.all([ogrenciProfili(ogrenci), ogrenciEpostasi(ogrenci.id)]);
   const alanlar = [
     { id: "ad", etiket: "Ad", deger: profil.ad },
     { id: "soyad", etiket: "Soyad", deger: profil.soyad },
@@ -60,6 +62,8 @@ export default async function OgrenciAyarlarSayfasi() {
         </Card>
 
         <BildirimAyari rol="ogrenci" />
+
+        <EpostaAyari eposta={eposta} />
 
         <Card>
           <CardHeader>

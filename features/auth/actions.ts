@@ -13,6 +13,8 @@ import { oturumAc, oturumKapat } from "@/lib/auth/session";
 import { rolAnasayfasi, type Oturum } from "@/lib/auth/token";
 import {
   bilgiDegistirSchema,
+  epostaKoduSchema,
+  epostaSchema,
   ilkHata,
   ogrenciGirisSchema,
   okulNoSchema,
@@ -39,6 +41,13 @@ import {
   tumEngelleriKaldir,
 } from "./sinirlama";
 import { girisKaydet } from "./giris-gecmisi";
+import {
+  epostaDogrula,
+  epostaDogrulamaKoduGonder,
+  epostaKaldir,
+  sifirlamaKoduGonder,
+  sifreyiKodlaSifirla,
+} from "./eposta";
 
 export type OgrenciGirisDurumu = {
   adim: "okul-no" | "sifre";
@@ -407,4 +416,95 @@ export async function girisEngelleriniKaldirAction(): Promise<FormDurumu> {
   );
   refresh();
   return { tamam: true, mesaj: "Tüm giriş kilitleri kaldırıldı." };
+}
+
+export type SifreSifirlamaDurumu = {
+  adim: "okul-no" | "kod";
+  okulNo: string;
+  /** Kodun gönderildiği adres, maskeli (ör. eg***@gmail.com). */
+  maske?: string;
+  hata?: string;
+  mesaj?: string;
+};
+
+/** Şifremi unuttum: okul numarasına kayıtlı adrese kod gönderir; kod ve yeni şifreyle şifreyi sıfırlayıp giriş yapar. */
+export async function sifreSifirlamaAction(
+  onceki: SifreSifirlamaDurumu,
+  fd: FormData,
+): Promise<SifreSifirlamaDurumu> {
+  const islem = deger(fd, "islem");
+
+  if (islem === "geri") return { adim: "okul-no", okulNo: onceki.okulNo };
+
+  if (islem === "okul-no") {
+    const no = okulNoSchema.safeParse(fd.get("okulNo"));
+    if (!no.success) return { adim: "okul-no", okulNo: deger(fd, "okulNo"), hata: ilkHata(no.error) };
+    if (!(await girisDogrulamasiGectiMi(fd))) return { adim: "okul-no", okulNo: no.data, hata: DOGRULAMA_HATASI };
+    const sonuc = await sifirlamaKoduGonder(no.data);
+    if (!sonuc.tamam) return { adim: "okul-no", okulNo: no.data, hata: sonuc.hata };
+    return { adim: "kod", okulNo: no.data, maske: sonuc.maske };
+  }
+
+  if (islem === "tekrar") {
+    const sonuc = await sifirlamaKoduGonder(onceki.okulNo);
+    if (!sonuc.tamam) return { ...onceki, adim: "kod", hata: sonuc.hata, mesaj: undefined };
+    return { ...onceki, adim: "kod", maske: sonuc.maske, hata: undefined, mesaj: "Yeni kod gönderildi." };
+  }
+
+  if (islem === "kod") {
+    const kod = epostaKoduSchema.safeParse(fd.get("kod"));
+    if (!kod.success) return { ...onceki, adim: "kod", hata: ilkHata(kod.error), mesaj: undefined };
+    const sifre = yeniSifreSchema.safeParse({ sifre: fd.get("sifre"), sifreTekrar: fd.get("sifreTekrar") });
+    if (!sifre.success) return { ...onceki, adim: "kod", hata: ilkHata(sifre.error), mesaj: undefined };
+    const sonuc = await sifreyiKodlaSifirla(onceki.okulNo, kod.data, sifre.data.sifre);
+    if (!sonuc.tamam) return { ...onceki, adim: "kod", hata: sonuc.hata, mesaj: undefined };
+    await oturumAc(sonuc.oturum);
+    await girisKaydet(sonuc.oturum);
+    redirect("/ogrenci");
+  }
+
+  return { adim: "okul-no", okulNo: "" };
+}
+
+export type EpostaAyarDurumu = {
+  adim: "adres" | "kod";
+  eposta?: string;
+  hata?: string;
+  mesaj?: string;
+  /** Adres doğrulanıp kaydedildi. */
+  tamam?: boolean;
+};
+
+/** Öğrenci ayarları: e-posta adresine kod gönderir ve kodla adresi doğrulayıp kaydeder. */
+export async function epostaAyarAction(onceki: EpostaAyarDurumu, fd: FormData): Promise<EpostaAyarDurumu> {
+  const ogrenci = await ogrenciGerekli();
+  const islem = deger(fd, "islem");
+
+  if (islem === "geri") return { adim: "adres", eposta: onceki.eposta };
+
+  if (islem === "gonder" || islem === "tekrar") {
+    const v = epostaSchema.safeParse(islem === "gonder" ? fd.get("eposta") : onceki.eposta);
+    if (!v.success) return { adim: "adres", eposta: deger(fd, "eposta"), hata: ilkHata(v.error) };
+    const sonuc = await epostaDogrulamaKoduGonder(ogrenci, v.data);
+    if (!sonuc.tamam) return { adim: islem === "gonder" ? "adres" : "kod", eposta: v.data, hata: sonuc.hata };
+    return { adim: "kod", eposta: v.data, mesaj: islem === "tekrar" ? "Yeni kod gönderildi." : undefined };
+  }
+
+  if (islem === "dogrula") {
+    const kod = epostaKoduSchema.safeParse(fd.get("kod"));
+    if (!kod.success) return { ...onceki, adim: "kod", hata: ilkHata(kod.error), mesaj: undefined };
+    const sonuc = await epostaDogrula(ogrenci, kod.data);
+    if (!sonuc.tamam) return { ...onceki, adim: "kod", hata: sonuc.hata, mesaj: undefined };
+    refresh();
+    return { adim: "adres", tamam: true };
+  }
+
+  return { adim: "adres" };
+}
+
+export async function epostaKaldirAction(): Promise<FormDurumu> {
+  const ogrenci = await ogrenciGerekli();
+  await epostaKaldir(ogrenci);
+  refresh();
+  return { tamam: true, mesaj: "E-posta adresin kaldırıldı." };
 }

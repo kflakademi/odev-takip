@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import Link from "next/link";
 import { SifreGirdisi } from "@/components/shared/sifre-girdisi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,7 +66,15 @@ export function OgrenciGirisFormu({ turnstile }: { turnstile: { acik: boolean; s
 
         {durum.adim === "sifre" && (
           <div className="space-y-2">
-            <Label htmlFor="sifre">Şifre</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="sifre">Şifre</Label>
+              <Link
+                href={`/giris/ogrenci/sifremi-unuttum?no=${encodeURIComponent(durum.okulNo)}`}
+                className="text-sm font-medium underline-offset-4 hover:underline"
+              >
+                Şifremi unuttum
+              </Link>
+            </div>
             <SifreGirdisi
               id="sifre"
               name="sifre"
@@ -109,7 +118,10 @@ function SifreIpucu() {
         <span className="font-medium tabular-nums">1111</span> ise şifre:{" "}
         <span className="font-mono font-medium">999.1111</span>
       </p>
-      <p className="text-muted-foreground">Kendi şifreni belirlediysen onu yaz. Unuttuysan öğretmenin sıfırlayabilir.</p>
+      <p className="text-muted-foreground">
+        Kendi şifreni belirlediysen onu yaz. Unuttuysan &quot;Şifremi unuttum&quot;a bas; hesabına e-posta eklemediysen
+        öğretmenin sıfırlayabilir.
+      </p>
     </section>
   );
 }

@@ -38,6 +38,23 @@ export interface Ogrenci {
   oturum_surumu: number;
 }
 
+/** Öğrenciye gönderilen e-posta kodunun amacı: adresi doğrulama veya şifre sıfırlama. */
+export type EpostaKoduAmaci = "dogrula" | "sifirla";
+
+/** Gönderilen e-posta kodu; kodun kendisi değil yalnızca HMAC'i saklanır. */
+export interface EpostaKodu {
+  ogrenci_id: string;
+  amac: EpostaKoduAmaci;
+  eposta: string;
+  kod_hash: string;
+  bitis: string;
+  son_gonderim: string;
+  /** gonderim ve deneme sayaçlarının biriktiği 24 saatlik pencerenin başı. */
+  ilk_at: string;
+  gonderim: number;
+  deneme: number;
+}
+
 export interface DersAtamasi {
   id: string;
   ogretmen_id: string;
@@ -228,6 +245,20 @@ export interface Db {
   ): Promise<void>;
   /** Öğrenciyi ve teslim kayıtlarını siler. */
   ogrenciSil(id: string): Promise<void>;
+
+  /** Öğrencinin doğrulanmış e-posta adresi. */
+  ogrenciEpostasi(ogrenciId: string): Promise<string | null>;
+  ogrenciEpostasiKaydet(ogrenciId: string, eposta: string): Promise<void>;
+  ogrenciEpostasiSil(ogrenciId: string): Promise<void>;
+  epostaKodu(ogrenciId: string, amac: EpostaKoduAmaci): Promise<EpostaKodu | null>;
+  /** Öğrenci ve amaç başına tek kod olur; varsa yerine yazar. */
+  epostaKoduKaydet(kod: EpostaKodu): Promise<void>;
+  /**
+   * Bir deneme hakkı harcar: deneme sayısı hâlâ `mevcut` ise bir artırır ve true döner. Eşzamanlı iki tahminden
+   * yalnızca biri geçer, böylece her tahmin mutlaka bir hak harcar.
+   */
+  epostaKoduDenemeHarca(ogrenciId: string, amac: EpostaKoduAmaci, mevcut: number): Promise<boolean>;
+  epostaKoduSil(ogrenciId: string, amac: EpostaKoduAmaci): Promise<void>;
 
   atamalar(): Promise<DersAtamasi[]>;
   ogretmenAtamalari(ogretmenId: string): Promise<DersAtamasi[]>;
